@@ -315,7 +315,7 @@ async function load(user){
   try{localStorage.setItem('user',user)}catch(e){}
   try{const d=await loadLive(user);if(d)show(d)}
   catch(e){
-    if(e.message==='404'){msg('Spieler "'+user+'" wurde auf chess.com nicht gefunden.',true);return}
+    if(e.message==='404'){D=null;$('head').hidden=true;$('content').hidden=true;msg('Spieler "'+user+'" wurde auf chess.com nicht gefunden.',true);return}
     try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
       if(d.user.toLowerCase()===user.toLowerCase()){show(d,'Live-Abruf ist hier nicht möglich. Angezeigt werden die gespeicherten Daten.');return}
       msg('Live-Abruf ist hier nicht möglich. Öffne die Seite über ihre Web-Adresse, dann lädt sie jeden Spieler.',true);
