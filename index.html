@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schach-Stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: sachlich, sportlich, wie ein Spielerprofil
+   IDEA: das eigene Profil nach der Partie, Wertung oben, Partien darunter
+   PICTURE: grosse Wertungskurve auf dunklem Grund
+   COLOUR and TYPE: Holzkohle, Gruen fuer Siege, Rot fuer Niederlagen; Montserrat fuer Zahlen, Inter fuer Text
+   LAYOUT: feste Leiste mit Spielersuche und Moduswahl, darunter Karten, Kurve, Kennzahlen, Partien */
+:root{color-scheme:dark;--bg:#302e2b;--panel:#262522;--panel2:#3a3835;--line:#45423e;--ink:#fff;--mute:#a7a6a2;--win:#81b64c;--winD:#5d8a32;--loss:#e05252;--draw:#a7a6a2}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:140px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,.num{font-family:Montserrat,Inter,sans-serif}
+h2{font-size:19px;margin:0 0 12px;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+.panel{background:var(--panel);border-radius:10px;padding:clamp(14px,2vw,18px)}
+.mute{color:var(--mute)}.small{font-size:13px}
+a{color:var(--win)}
+button,input{font:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.bar-top{position:sticky;top:0;z-index:10;background:rgba(38,37,34,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-top .wrap{display:flex;gap:10px 16px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.brand{font:800 18px Montserrat,sans-serif;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.search{display:flex;gap:6px;flex:1 1 260px;max-width:420px}
+.search input{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 12px;font-size:16px}
+.go{min-height:44px;border:0;border-radius:8px;background:var(--win);color:#fff;font-weight:700;padding:0 16px;box-shadow:0 3px 0 var(--winD);cursor:pointer;font-family:Montserrat,sans-serif}
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tab{background:var(--panel2);color:var(--ink);border:0;border-radius:8px;padding:0 14px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--win);box-shadow:0 3px 0 var(--winD)}
+@media(max-width:820px){.tabs{margin-left:0;width:100%}.tab{flex:1;padding:0 6px}}
+@media(max-width:480px){.brand span{display:none}}
+</style>
+<div class="bar-top"><div class="wrap">
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="11" r="6.5" fill="#81b64c"/><path d="M13 19h14l-2.5 9h-9z" fill="#81b64c"/><rect x="10" y="29" width="20" height="6" rx="2" fill="#81b64c"/></svg><span>Schach-Stats</span></div>
+  <form class="search" id="sform" role="search"><input id="sinput" placeholder="chess.com Benutzername" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="chess.com Benutzername"><button class="go">Laden</button></form>
+  <div class="tabs" role="group" aria-label="Spielmodus">
+    <button class="tab" data-m="r" aria-pressed="true">Rapid</button>
+    <button class="tab" data-m="z" aria-pressed="false">Blitz</button>
+    <button class="tab" data-m="b" aria-pressed="false">Bullet</button>
+    <button class="tab" data-m="all" aria-pressed="false">Alle</button>
+  </div>
+</div></div>
+
+<style>
+.head{display:flex;gap:14px;align-items:center;padding-block:20px 14px;flex-wrap:wrap}
+.ava{width:60px;height:60px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;flex:none;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+.who{flex:1 1 200px}.who h1{font-size:clamp(22px,4vw,30px);line-height:1.1;margin:0;overflow-wrap:anywhere}
+.who p{margin:3px 0 0;font-size:14px}
+.prof{margin-left:auto;color:var(--win);font-weight:600;font-size:14px}
+.msg{background:var(--panel);border-left:4px solid var(--win);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.msg.err{border-color:var(--loss)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:var(--panel);border-radius:10px;padding:14px 16px;border:2px solid transparent;cursor:pointer;text-align:left;color:inherit}
+.card[aria-pressed=true]{border-color:var(--win)}
+.card .lab{display:flex;gap:8px;align-items:center;font-weight:600}
+.card .big{font-size:clamp(32px,5vw,46px);font-weight:800;line-height:1.1;margin-top:4px}
+.chg{font-size:14px;font-weight:600;margin-left:6px;white-space:nowrap}
+.up{color:var(--win)}.dn{color:var(--loss)}
+.wdl{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:10px 0 6px;background:var(--panel2)}
+.wdl i,.bar i{display:block}
+@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}.card{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center}.card .big{grid-row:span 2;font-size:34px}.card .wdl,.card .small{grid-column:1/-1}}
+</style>
+<main class="wrap">
+  <div class="head" id="head" hidden>
+    <div class="ava" id="ava"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="11" r="6.5" fill="#fff"/><path d="M13 19h14l-2.5 9h-9z" fill="#fff"/><rect x="10" y="29" width="20" height="6" rx="2" fill="#fff"/></svg></div>
+    <div class="who"><h1 id="uname"></h1><p class="mute" id="upd"></p></div>
+    <a class="prof" id="plink" href="#">Profil auf chess.com</a>
+  </div>
+  <div id="msg" class="msg" style="margin-top:20px">Gib oben einen chess.com Benutzernamen ein.</div>
+  <div id="content" hidden>
+  <div class="cards" id="cards"></div>
+
+<style>
+.chart{margin-top:12px}
+.chead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+.fig{position:relative;height:clamp(240px,38vw,340px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:#111;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;white-space:nowrap;display:none;z-index:2}
+</style>
+  <section class="panel chart">
+    <div class="chead"><h2 id="ctitle">Wertungsverlauf</h2><span class="mute small" id="csub"></span></div>
+    <div class="fig"><svg id="rsvg" role="img" aria-label="Wertungsverlauf"></svg><div class="tip" id="tip"></div></div>
+  </section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.wide{grid-column:span 2}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{background:var(--panel2);border-radius:8px;padding:10px 12px}
+.kpi .num{font-size:clamp(20px,2.4vw,24px);font-weight:800;line-height:1.15}
+.row{display:grid;grid-template-columns:8em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--panel2)}
+.row b{text-align:right;font-family:Montserrat,sans-serif}
+.legend{display:flex;gap:14px;font-size:13px;margin-top:8px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.fig2{position:relative;height:180px}.fig2>svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.wide{grid-column:auto}}
+</style>
+  <div class="grid">
+    <section class="panel"><h2>Kennzahlen</h2><div class="kpis" id="kpis"></div></section>
+    <section class="panel"><h2>Nach Farbe</h2><div id="color"></div><h2 style="margin-top:16px">Nach Gegner</h2><div id="opp"></div>
+      <div class="legend"><span style="--c:var(--win)">Sieg</span><span style="--c:var(--draw)">Remis</span><span style="--c:var(--loss)">Niederlage</span></div></section>
+    <section class="panel"><h2>Wie Partien enden</h2><div id="ends"></div></section>
+    <section class="panel wide"><h2>Aktivität, letzte 28 Tage</h2><div class="fig2"><svg id="asvg" role="img" aria-label="Partien pro Tag"></svg></div></section>
+    <section class="panel"><h2>Eröffnungen</h2><div id="opens"></div></section>
+  </div>
+
+<style>
+.games{margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.res{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:5px;font:800 13px Montserrat,sans-serif;color:#fff}
+.res.W{background:var(--win)}.res.L{background:var(--loss)}.res.D{background:#7a7874}
+.pc{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #888;vertical-align:-1px;margin-right:6px}
+.pc.w{background:#fff}.pc.b{background:#111}
+.more{margin-top:12px;background:var(--panel2);color:var(--ink);border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer}
+@media(max-width:820px){.hide-md{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}.hide-md{display:flow-root}}
+footer{padding:26px 0 40px;font-size:13px}
+</style>
+  <section class="panel games">
+    <h2>Letzte Partien</h2>
+    <table class="stack"><thead><tr><th>Ergebnis</th><th>Gegner</th><th class="hide-md">Eröffnung</th><th>Züge</th><th>Wertung</th><th>Datum</th></tr></thead><tbody id="gbody"></tbody></table>
+    <button class="more" id="more">Mehr anzeigen</button>
+  </section>
+  </div>
+  <footer class="mute">Daten: öffentliche Schnittstelle von chess.com (Partien der letzten 3 Monate, Wertungen und Bilanz gesamt). Keine offizielle Seite von chess.com.</footer>
+</main>
+
+<script>
+{
+const API='https://api.chess.com/pub/player/';
+const NAMES={r:'Rapid',z:'Blitz',b:'Bullet',all:'Alle'};
+const DRAW=new Set(['repetition','stalemate','agreed','insufficient','timevsinsufficient','50move']);
+const ENDW={checkmated:'Schachmatt',resigned:'Aufgabe',timeout:'Zeit',abandoned:'Partie verlassen'};
+const ENDL={checkmated:'Schachmatt',resigned:'Aufgegeben',timeout:'Zeit',abandoned:'Verlassen'};
+const ENDD={repetition:'Wiederholung',stalemate:'Patt',agreed:'Vereinbart',insufficient:'Kein Matt möglich',timevsinsufficient:'Zeit, kein Matt möglich','50move':'50-Züge-Regel'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nice=s=>s.replace(/\b(King|Queen|Bishop|Petrov|Bird|Alekhine|Owen)s\b/g,"$1's");
+const $=id=>document.getElementById(id);
+let D=null,mode='r',shown=15,loading=0;
+try{const m=localStorage.getItem('mode');if(m&&NAMES[m])mode=m}catch(e){}
+
+function msg(t,err){const m=$('msg');m.hidden=!t;m.textContent=t||'';m.className='msg'+(err?' err':'')}
+
+async function loadLive(user){
+  const my=++loading;msg('Lade Daten von '+user+' …');
+  const j=async u=>{const r=await fetch(u);if(r.status===404)throw new Error('404');if(!r.ok)throw new Error('http '+r.status);return r.json()};
+  const prof=await j(API+encodeURIComponent(user));
+  const st=await j(API+encodeURIComponent(user)+'/stats');
+  const arch=(await j(API+encodeURIComponent(user)+'/games/archives')).archives||[];
+  let gs=[];const take=arch.slice(-3);
+  for(let i=0;i<take.length;i++){if(my!==loading)return null;msg(`Lade Partien … Monat ${i+1} von ${take.length}`);gs=gs.concat((await j(take[i])).games||[])}
+  const u=(prof.username||user).toLowerCase();
+  gs=gs.filter(g=>g.rules==='chess').sort((a,b)=>a.end_time-b.end_time);
+  const S={};for(const k of ['rapid','blitz','bullet']){const v=st['chess_'+k];if(v)S[k]={last:v.last?.rating,best:v.best?.rating,w:v.record?.win,l:v.record?.loss,d:v.record?.draw}}
+  const tcs={rapid:'r',blitz:'z',bullet:'b',daily:'d'};
+  const games=gs.map(g=>{const w=g.white.username.toLowerCase()===u;const me=w?g.white:g.black,op=w?g.black:g.white;
+    const eco=((g.pgn||'').match(/\[ECOUrl "[^"]*\/openings\/([^"]*)"\]/)||[])[1]||'';
+    const mt=(g.pgn||'').split('\n\n')[1]||'';const mv=(mt.replace(/\{[^}]*\}/g,'').match(/\d+\.(?!\.)/g)||[]).length;
+    return [g.end_time,tcs[g.time_class]||'x',g.time_control,w?'w':'b',me.result,op.result,me.rating,op.username,op.rating,eco.split('-').slice(0,4).join(' '),mv,(g.url.match(/(\d+)$/)||[])[1]||'']});
+  return {updated:new Date().toISOString(),user:prof.username||user,avatar:prof.avatar||'',stats:S,games,live:true};
+}
+
+function prep(d){
+  const last={};
+  return d.games.filter(g=>g[4]!=='aborted'&&g[1]!=='d'&&g[1]!=='x').map(g=>{
+    const [t,m,tc,col,res,ores,my,op,opr,eco,mv,id]=g;
+    const o=res==='win'?'W':DRAW.has(res)?'D':'L';
+    const prev=last[m];last[m]=my;
+    return {t:t*1000,m,tc,col,res,ores,my,op,opr,eco:eco||'Unbekannt',mv,id,o,chg:prev==null?null:my-prev};
+  });
+}
+function sel(){return mode==='all'?D.G:D.G.filter(g=>g.m===mode)}
+function cnt(L){const c={W:0,D:0,L:0};L.forEach(g=>c[g.o]++);return c}
+function pct(a,n){return n?Math.round(100*a/n):0}
+function bar(c){const n=c.W+c.D+c.L||1;return `<i style="width:${100*c.W/n}%;background:var(--win)"></i><i style="width:${100*c.D/n}%;background:var(--draw)"></i><i style="width:${100*c.L/n}%;background:var(--loss)"></i>`}
+function fmtD(ts){return new Date(ts).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}
+function icon(m){return {r:'<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="#81b64c" stroke-width="2.5"/><path d="M12 9v4l3 2" stroke="#81b64c" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',z:'<svg width="22" height="22" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z" fill="#f7c631"/></svg>',b:'<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 14c0-5 4-9 9-9h3l4 4v3c0 5-4 9-9 9H8z" fill="#c9a26b"/></svg>'}[m]||''}
+
+function cards(){
+  const S=D.stats,key={r:'rapid',z:'blitz',b:'bullet'};
+  $('cards').innerHTML=['r','z','b'].map(m=>{
+    const s=S[key[m]]||{};const L=D.G.filter(g=>g.m===m);
+    const wk=Date.now()-7*864e5;const before=L.filter(g=>g.t<wk).at(-1);const cur=s.last??L.at(-1)?.my;
+    const ch=before&&cur!=null?cur-before.my:null;
+    const c={W:s.w||0,D:s.d||0,L:s.l||0};const n=c.W+c.D+c.L;
+    return `<button class="card" data-m="${m}" aria-pressed="${mode===m}"><div class="lab">${icon(m)}${NAMES[m]}</div>
+      <div class="big num">${cur??'–'}${ch!=null?`<span class="chg ${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch} in 7 Tagen</span>`:''}</div>
+      <div class="mute small">Bestwert ${s.best??'–'}</div>
+      <div class="wdl">${bar(c)}</div>
+      <div class="small mute">${c.W} S · ${c.D} R · ${c.L} N · ${pct(c.W,n)} % Siege</div></button>`}).join('');
+  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+}
+
+const rsvg=$('rsvg'),tip=$('tip');let pts=[];
+function rchart(){
+  if(!D)return;
+  const L=mode==='all'?D.G.filter(g=>g.m==='r'):sel();
+  $('ctitle').textContent='Wertungsverlauf '+(mode==='all'?'Rapid':NAMES[mode]);
+  const W=rsvg.clientWidth,H=rsvg.clientHeight;
+  if(!W)return;if(!L.length){rsvg.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#a7a6a2" text-anchor="middle">Keine Partien in diesem Modus</text>`;$('csub').textContent='';pts=[];return}
+  const sm=W<520,pad={l:sm?36:44,r:12,t:16,b:26};
+  const ys=L.map(g=>g.my),lo=Math.floor((Math.min(...ys)-20)/50)*50,hi=Math.ceil((Math.max(...ys)+20)/50)*50;
+  const x=i=>pad.l+(L.length<2?(W-pad.l-pad.r)/2:i*(W-pad.l-pad.r)/(L.length-1)),y=v=>pad.t+(hi-v)*(H-pad.t-pad.b)/(hi-lo||1);
+  pts=L.map((g,i)=>({x:x(i),y:y(g.my),g}));
+  const best=Math.max(...ys);let grid='';const step=(hi-lo)>(sm?300:400)?100:50;
+  for(let v=lo;v<=hi;v+=step)grid+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#45423e"/><text x="${pad.l-6}" y="${y(v)+4}" fill="#a7a6a2" font-size="12" text-anchor="end">${v}</text>`;
+  const days=[];let ld='';L.forEach((g,i)=>{const d=fmtD(g.t);if(d!==ld){days.push([i,d]);ld=d}});
+  let lastX=-1e9,xl='';const gap=sm?70:56;
+  days.forEach(([i,d])=>{const X=x(i);if(X-lastX>=gap&&X>pad.l+14&&X<W-pad.r-14){xl+=`<text x="${X}" y="${H-7}" fill="#a7a6a2" font-size="12" text-anchor="middle">${d}</text>`;lastX=X}});
+  const line=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+','+p.y.toFixed(1)).join('');
+  const area=line+`L${pts.at(-1).x},${H-pad.b}L${pts[0].x},${H-pad.b}Z`;const lp=pts.at(-1);
+  rsvg.innerHTML=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#81b64c" stop-opacity=".45"/><stop offset="1" stop-color="#81b64c" stop-opacity="0"/></linearGradient></defs>${grid}
+   <line x1="${pad.l}" x2="${W-pad.r}" y1="${y(best)}" y2="${y(best)}" stroke="#f7c631" stroke-dasharray="5 5" opacity=".7"/>
+   <text x="${W-pad.r}" y="${y(best)-6}" fill="#f7c631" font-size="12" text-anchor="end">Bestwert ${best}</text>
+   <path d="${area}" fill="url(#ga)"/><path d="${line}" fill="none" stroke="#81b64c" stroke-width="2.5" stroke-linejoin="round"/>
+   ${xl}<circle cx="${lp.x}" cy="${lp.y}" r="5" fill="#fff" stroke="#81b64c" stroke-width="3"/><g id="hov"></g>`;
+  $('csub').textContent=`${L.length} Partien · jetzt ${lp.g.my}`;
+}
+function hover(e){
+  if(!pts.length)return;const r=rsvg.getBoundingClientRect(),mx=e.clientX-r.left;
+  let p=pts[0];for(const q of pts)if(Math.abs(q.x-mx)<Math.abs(p.x-mx))p=q;
+  const h=$('hov');if(h)h.innerHTML=`<line x1="${p.x}" x2="${p.x}" y1="0" y2="${r.height}" stroke="#fff" opacity=".2"/><circle cx="${p.x}" cy="${p.y}" r="5" fill="#81b64c"/>`;
+  const g=p.g;tip.style.display='block';
+  tip.textContent=`${fmtD(g.t)} · ${g.my}${g.chg!=null?` (${g.chg>=0?'+':''}${g.chg})`:''} · ${g.o==='W'?'Sieg':g.o==='D'?'Remis':'Niederlage'} gegen ${g.op} (${g.opr})`;
+  const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(0,p.x-tw/2),r.width-tw)+'px';tip.style.top=Math.max(0,p.y-44)+'px';
+}
+rsvg.addEventListener('pointermove',hover);rsvg.addEventListener('pointerdown',hover);
+rsvg.addEventListener('pointerleave',()=>{tip.style.display='none';const h=$('hov');if(h)h.innerHTML=''});
+const ro=new ResizeObserver(()=>{rchart();achart()});ro.observe(rsvg);ro.observe($('asvg'));
+
+function stats(){
+  const L=sel(),c=cnt(L),n=L.length;
+  let cur=0,curT='',best=0,run=0;
+  L.forEach(g=>{if(g.o==='W'){run++;best=Math.max(best,run)}else run=0});
+  for(let i=L.length-1;i>=0;i--){if(i===L.length-1){curT=L[i].o;cur=1}else if(L[i].o===curT)cur++;else break}
+  const tn={W:'Siege',D:'Remis',L:'Niederlagen'}[curT]||'';
+  const avgMv=n?Math.round(L.reduce((a,g)=>a+g.mv,0)/n):0,avgOp=n?Math.round(L.reduce((a,g)=>a+g.opr,0)/n):0;
+  const k=[[n,'Partien'],[pct(c.W,n)+' %','Siege'],[pct(c.W+c.D/2,n)+' %','Punkte'],[cur?cur+'×':'–',cur?tn+' in Folge':'aktuelle Serie'],[best,'längste Siegesserie'],[avgMv,'Züge pro Partie'],[avgOp,'Gegner im Schnitt'],[c.D,'Remis']];
+  $('kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><div class="num">${esc(v)}</div><div class="mute small">${l}</div></div>`).join('');
+  const row=(lab,L2)=>{const c2=cnt(L2),n2=L2.length;return `<div class="row"><span>${lab} <span class="mute">(${n2})</span></span><div class="bar">${bar(c2)}</div><b>${pct(c2.W+c2.D/2,n2)} %</b></div>`};
+  $('color').innerHTML=row('Weiß',L.filter(g=>g.col==='w'))+row('Schwarz',L.filter(g=>g.col==='b'));
+  $('opp').innerHTML=row('stärker',L.filter(g=>g.opr-g.my>50))+row('ähnlich',L.filter(g=>Math.abs(g.opr-g.my)<=50))+row('schwächer',L.filter(g=>g.my-g.opr>50));
+  const grp=(arr,map)=>{const m={};arr.forEach(g=>{const k2=map[g.o==='W'?g.ores:g.res]||'Sonstiges';m[k2]=(m[k2]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const list=(title,col,arr,tot)=>`<div class="small" style="margin:10px 0 4px;font-weight:600">${title} (${tot})</div>`+arr.map(([k2,v])=>`<div class="row"><span>${esc(k2)}</span><div class="bar"><i style="width:${100*v/(tot||1)}%;background:${col}"></i></div><b>${v}</b></div>`).join('');
+  const Wl=L.filter(g=>g.o==='W'),Ll=L.filter(g=>g.o==='L'),Dl=L.filter(g=>g.o==='D');
+  $('ends').innerHTML=list('Siege durch','var(--win)',grp(Wl,ENDW),Wl.length)+list('Niederlagen durch','var(--loss)',grp(Ll,ENDL),Ll.length)+list('Remis durch','var(--draw)',grp(Dl,ENDD),Dl.length);
+  const om={};L.forEach(g=>{const k2=g.eco.replace(/ \d.*$/,'').replace(/^(\S+ \S+ \S+).*/,'$1');(om[k2]=om[k2]||[]).push(g)});
+  const ol=Object.entries(om).sort((a,b)=>b[1].length-a[1].length).slice(0,7);
+  $('opens').innerHTML=ol.map(([k2,arr])=>{const c2=cnt(arr);return `<div class="row" style="grid-template-columns:minmax(0,1fr) 5em 3.2em"><span>${esc(nice(k2))} <span class="mute">(${arr.length})</span></span><div class="bar">${bar(c2)}</div><b>${pct(c2.W+c2.D/2,arr.length)} %</b></div>`}).join('')||'<p class="mute">Noch keine Partien</p>';
+}
+
+function achart(){
+  const s=$('asvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!D)return;
+  const L=sel(),days=[];const today=new Date();today.setHours(0,0,0,0);
+  for(let i=27;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);days.push({d,c:{W:0,D:0,L:0}})}
+  L.forEach(g=>{const d=new Date(g.t);d.setHours(0,0,0,0);const k=Math.round((d-days[0].d)/864e5);if(k>=0&&k<28)days[k].c[g.o]++});
+  const mx=Math.max(1,...days.map(x=>x.c.W+x.c.D+x.c.L));
+  const pad={l:28,r:6,t:8,b:22},bw=(W-pad.l-pad.r)/28,hh=H-pad.t-pad.b;
+  let out=`<text x="${pad.l-6}" y="${pad.t+10}" fill="#a7a6a2" font-size="12" text-anchor="end">${mx}</text><line x1="${pad.l}" x2="${W-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}" stroke="#45423e"/>`;
+  days.forEach((x,i)=>{let y0=H-pad.b;const X=pad.l+i*bw+bw*.15,w=bw*.7;
+    [['W','#81b64c'],['D','#a7a6a2'],['L','#e05252']].forEach(([k,c])=>{const h=hh*x.c[k]/mx;if(h>0){y0-=h;out+=`<rect x="${X}" y="${y0}" width="${w}" height="${h}" fill="${c}" rx="1.5"/>`}});
+    if(i%(W<520?7:4)===0||i===27)out+=`<text x="${X+w/2}" y="${H-6}" fill="#a7a6a2" font-size="11" text-anchor="middle">${i===27?'heute':fmtD(x.d)}</text>`});
+  s.innerHTML=out;
+}
+
+function games(){
+  const L=sel().slice().reverse(),show=L.slice(0,shown);
+  $('gbody').innerHTML=show.map(g=>`<tr><td><span class="res ${g.o}">${g.o==='W'?'S':g.o==='D'?'R':'N'}</span> <span class="mute small">${mode==='all'?NAMES[g.m]:''}</span></td>
+    <td><span class="pc ${g.col}" title="${g.col==='w'?'Weiß':'Schwarz'}"></span><a href="https://www.chess.com/game/live/${esc(g.id)}">${esc(g.op)}</a> <span class="mute">(${esc(g.opr)})</span></td>
+    <td class="mute hide-md">${esc(nice(g.eco))}</td><td class="n">${esc(g.mv)}</td>
+    <td class="n">${esc(g.my)} ${g.chg!=null?`<span class="${g.chg>=0?'up':'dn'}">${g.chg>=0?'+':''}${g.chg}</span>`:''}</td>
+    <td class="n mute">${fmtD(g.t)}</td></tr>`).join('')||'<tr><td class="mute">Keine Partien in diesem Modus</td></tr>';
+  $('more').style.display=L.length>shown?'':'none';
+}
+$('more').onclick=()=>{shown+=20;games()};
+
+function setMode(m){mode=m;shown=15;try{localStorage.setItem('mode',m)}catch(e){}
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if(D)render()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function render(){cards();rchart();stats();achart();games()}
+
+function show(d,note){
+  D=d;D.G=prep(d);
+  $('head').hidden=false;$('content').hidden=false;
+  $('uname').textContent=d.user;$('plink').href='https://www.chess.com/member/'+encodeURIComponent(d.user);
+  const a=$('ava');if(d.avatar&&d.live){const im=new Image();im.alt='';im.onload=()=>{a.innerHTML='';a.appendChild(im)};im.src=d.avatar}
+  const u=new Date(d.updated);
+  $('upd').textContent=(d.live?'Live geladen: ':'Stand: ')+u.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+', '+u.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr · '+D.G.length+' Partien';
+  msg(note||'',false);setMode(mode);
+}
+
+async function load(user){
+  user=(user||'').trim();if(!user)return;
+  $('sinput').value=user;
+  try{const url=new URL(location.href);url.searchParams.set('u',user);history.replaceState(null,'',url)}catch(e){}
+  try{localStorage.setItem('user',user)}catch(e){}
+  try{const d=await loadLive(user);if(d)show(d)}
+  catch(e){
+    if(e.message==='404'){msg('Spieler "'+user+'" wurde auf chess.com nicht gefunden.',true);return}
+    try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+      if(d.user.toLowerCase()===user.toLowerCase()){show(d,'Live-Abruf ist hier nicht möglich. Angezeigt werden die gespeicherten Daten.');return}
+      msg('Live-Abruf ist hier nicht möglich. Öffne die Seite über ihre Web-Adresse, dann lädt sie jeden Spieler.',true);
+    }catch(_){msg('Daten konnten nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal.',true)}
+  }
+}
+$('sform').addEventListener('submit',e=>{e.preventDefault();load($('sinput').value)});
+
+let start='';
+try{start=new URLSearchParams(location.search).get('u')||''}catch(e){}
+if(!start&&location.hash.length>1)start=decodeURIComponent(location.hash.slice(1));
+if(!start){try{start=localStorage.getItem('user')||''}catch(e){}}
+if(!start)start='theosdw';
+load(start);
+}
+</script>
+</body>
+</html>
