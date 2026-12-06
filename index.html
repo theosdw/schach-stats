@@ -2,335 +2,323 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Schach-Stats</title>
+<meta name="description" content="Schach-Statistiken, Fehler-Coach und Training aus den eigenen Partien für jeden chess.com Spieler.">
+<meta name="theme-color" content="#22211e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Schach-Stats">
+<meta property="og:title" content="Schach-Stats: Deine Partien, dein Coach">
+<meta property="og:description" content="Wertung, Fehler-Coach und Aufgaben aus deinen eigenen chess.com Partien. Namen eingeben und loslegen.">
+<meta property="og:url" content="https://theosdw.github.io/schach-stats/">
+<meta property="og:image" content="https://theosdw.github.io/schach-stats/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Schach-Stats: Deine Partien, dein Coach">
+<meta name="twitter:description" content="Wertung, Fehler-Coach und Aufgaben aus deinen eigenen chess.com Partien.">
+<meta name="twitter:image" content="https://theosdw.github.io/schach-stats/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* VOICE: sachlich, sportlich, wie ein Spielerprofil
-   IDEA: das eigene Profil nach der Partie, Wertung oben, Partien darunter
-   PICTURE: grosse Wertungskurve auf dunklem Grund
-   COLOUR and TYPE: Holzkohle, Gruen fuer Siege, Rot fuer Niederlagen; Montserrat fuer Zahlen, Inter fuer Text
-   LAYOUT: feste Leiste mit Spielersuche und Moduswahl, darunter Karten, Kurve, Kennzahlen, Partien */
-:root{color-scheme:dark;--bg:#302e2b;--panel:#262522;--panel2:#3a3835;--line:#45423e;--ink:#fff;--mute:#a7a6a2;--win:#81b64c;--winD:#5d8a32;--loss:#e05252;--draw:#a7a6a2}
+/* VOICE: ruhig, sportlich, ein Trainer der wenig redet
+   IDEA: Spielerprofil plus Trainerblock: Zahlen oben, Urteil in einem Satz, Details nur auf Klick
+   PICTURE: Wertungskurve in der Uebersicht, Schachbrett im Training
+   COLOUR and TYPE: Holzkohle, Gruen fuer Siege und Aktionen, Rot fuer Niederlagen; Montserrat fuer Zahlen, Inter fuer Text
+   LAYOUT: feste Leiste oben (Suche, Modus), Ansichten oben am Rechner und unten am Handy */
+:root{color-scheme:dark;--bg:#2b2a27;--panel:#22211e;--panel2:#363430;--line:#413e3a;--ink:#fff;--mute:#a8a6a1;--win:#81b64c;--winD:#5d8a32;--loss:#e05252;--draw:#a8a6a1;--gold:#f2c94c;--sl:#eeeed2;--sd:#769656}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:140px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-h1,h2,.num{font-family:Montserrat,Inter,sans-serif}
-h2{font-size:19px;margin:0 0 12px;font-weight:700}
-.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
-.panel{background:var(--panel);border-radius:10px;padding:clamp(14px,2vw,18px)}
+html{scroll-padding-top:130px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Montserrat,Inter,sans-serif}
+h2{font-size:18px;margin:0 0 12px;font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+.panel{background:var(--panel);border-radius:12px;padding:clamp(14px,2vw,18px)}
 .mute{color:var(--mute)}.small{font-size:13px}
 a{color:var(--win)}
-button,input{font:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{min-height:44px;border:0;border-radius:10px;background:var(--win);color:#fff;font:700 15px Montserrat,sans-serif;padding:0 18px;box-shadow:0 3px 0 var(--winD)}
+.btn.ghost{background:var(--panel2);box-shadow:none;font-family:Inter,sans-serif;font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.up{color:var(--win)}.dn{color:var(--loss)}
+[hidden]{display:none!important}
+/* Premium-Gefuehl: Druck, Einblenden, weiche Uebergaenge */
+.btn,.mode,.view,.card,.tab,.rm,.nm,.sq,details.box>summary,.gl summary{transition:transform .12s ease,box-shadow .12s ease,background-color .2s ease,color .2s ease,border-color .2s ease;-webkit-tap-highlight-color:transparent}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--winD)}
+.btn.ghost:active,.mode:active,.view:active,.rm:active{transform:scale(.94)}
+.card:active{transform:scale(.97)}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.mode:hover,.view:hover{color:#fff}
+.card:hover{background:#2a2925}
+section.enter{animation:rise .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+details.box[open] .in{animation:rise .25s ease both}
+.draw{stroke-dasharray:4000;stroke-dashoffset:4000;animation:drawln 1.1s ease-out forwards}
+@keyframes drawln{to{stroke-dashoffset:0}}
+tr.swipe{transition:transform .2s ease,opacity .2s ease}
+tr.gone{transform:translateX(-110%);opacity:0}
+.rm{width:36px;height:36px;border-radius:50%;border:0;background:var(--panel2);color:var(--mute);font-size:20px;line-height:1}
+.rm:hover{background:var(--loss);color:#fff}
+.fb.ok{animation:pop .3s ease}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw{stroke-dasharray:none!important;stroke-dashoffset:0!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
 <style>
-.bar-top{position:sticky;top:0;z-index:10;background:rgba(38,37,34,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.bar-top .wrap{display:flex;gap:10px 16px;align-items:center;padding-block:10px;flex-wrap:wrap}
-.brand{font:800 18px Montserrat,sans-serif;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.search{display:flex;gap:6px;flex:1 1 260px;max-width:420px}
-.search input{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 12px;font-size:16px}
-.go{min-height:44px;border:0;border-radius:8px;background:var(--win);color:#fff;font-weight:700;padding:0 16px;box-shadow:0 3px 0 var(--winD);cursor:pointer;font-family:Montserrat,sans-serif}
-.tabs{display:flex;gap:6px;margin-left:auto}
-.tab{background:var(--panel2);color:var(--ink);border:0;border-radius:8px;padding:0 14px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
-.tab[aria-pressed=true]{background:var(--win);box-shadow:0 3px 0 var(--winD)}
-@media(max-width:820px){.tabs{margin-left:0;width:100%}.tab{flex:1;padding:0 6px}}
-@media(max-width:480px){.brand span{display:none}}
+.top{position:sticky;top:0;z-index:20;background:rgba(34,33,30,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding-block:10px}
+.brand{font:800 17px Montserrat,sans-serif;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.views{display:flex;gap:4px}
+.view{background:none;border:0;border-radius:8px;min-height:40px;padding:0 12px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:6px}
+.view[aria-current=page]{color:#fff;background:var(--panel2)}
+.view svg{flex:none}
+.search{display:flex;gap:6px;margin-left:auto;flex:0 1 300px}
+.search input{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 12px;font-size:16px}
+.search .btn{min-height:40px;padding:0 14px}
+.modes{display:flex;gap:6px;width:100%}
+.mode{flex:0 0 auto;background:var(--panel2);border:0;border-radius:999px;min-height:36px;padding:0 16px;font-weight:600;font-size:14px}
+.mode[aria-pressed=true]{background:var(--win);color:#fff}
+.bottom{display:none}
+@media(max-width:760px){
+  .top .views{display:none}
+  .search{flex:1 1 200px;margin-left:0}
+  .brand span{display:none}
+  .mode{flex:1;padding:0 6px}
+  .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(34,33,30,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .bottom .view{flex:1;flex-direction:column;gap:2px;font-size:12px;min-height:52px;padding:4px 0;justify-content:center}
+  body{padding-bottom:84px}
+}
 </style>
-<div class="bar-top"><div class="wrap">
-  <div class="brand"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="11" r="6.5" fill="#81b64c"/><path d="M13 19h14l-2.5 9h-9z" fill="#81b64c"/><rect x="10" y="29" width="20" height="6" rx="2" fill="#81b64c"/></svg><span>Schach-Stats</span></div>
-  <form class="search" id="sform" role="search"><input id="sinput" placeholder="chess.com Benutzername" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="chess.com Benutzername"><button class="go">Laden</button></form>
-  <div class="tabs" role="group" aria-label="Spielmodus">
-    <button class="tab" data-m="r" aria-pressed="true">Rapid</button>
-    <button class="tab" data-m="z" aria-pressed="false">Blitz</button>
-    <button class="tab" data-m="b" aria-pressed="false">Bullet</button>
-    <button class="tab" data-m="all" aria-pressed="false">Alle</button>
+<div class="top"><div class="wrap">
+  <div class="brand"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="11" r="6.5" fill="#81b64c"/><path d="M13 19h14l-2.5 9h-9z" fill="#81b64c"/><rect x="10" y="29" width="20" height="6" rx="2" fill="#81b64c"/></svg><span>Schach-Stats</span></div>
+  <nav class="views" aria-label="Ansicht" id="viewsTop"></nav>
+  <form class="search" id="sform" role="search"><input id="sinput" placeholder="chess.com Name" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="chess.com Benutzername"><button class="btn">Laden</button></form>
+  <div class="modes" role="group" aria-label="Spielmodus">
+    <button class="mode" data-m="r" aria-pressed="true">Rapid</button>
+    <button class="mode" data-m="z" aria-pressed="false">Blitz</button>
+    <button class="mode" data-m="b" aria-pressed="false">Bullet</button>
+    <button class="mode" data-m="all" aria-pressed="false">Alle</button>
   </div>
 </div></div>
+<nav class="bottom" aria-label="Ansicht" id="viewsBottom"></nav>
 
 <style>
-.head{display:flex;gap:14px;align-items:center;padding-block:20px 14px;flex-wrap:wrap}
-.ava{width:60px;height:60px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;flex:none;overflow:hidden}
-.ava img{width:100%;height:100%;object-fit:cover}
-.who{flex:1 1 200px}.who h1{font-size:clamp(22px,4vw,30px);line-height:1.1;margin:0;overflow-wrap:anywhere}
-.who p{margin:3px 0 0;font-size:14px}
-.prof{margin-left:auto;color:var(--win);font-weight:600;font-size:14px}
-.msg{background:var(--panel);border-left:4px solid var(--win);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+main{padding-top:16px}
+.msg{background:var(--panel);border-left:4px solid var(--win);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px}
 .msg.err{border-color:var(--loss)}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.card{background:var(--panel);border-radius:10px;padding:14px 16px;border:2px solid transparent;cursor:pointer;text-align:left;color:inherit}
+.who{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.ava{width:48px;height:48px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;flex:none;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+.who h1{font-size:clamp(20px,3.6vw,26px);line-height:1.1;margin:0;overflow-wrap:anywhere}
+.who p{margin:2px 0 0;font-size:13px}
+.who a{margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{background:var(--panel);border-radius:12px;padding:12px 14px;border:2px solid transparent;text-align:left}
 .card[aria-pressed=true]{border-color:var(--win)}
-.card .lab{display:flex;gap:8px;align-items:center;font-weight:600}
-.card .big{font-size:clamp(32px,5vw,46px);font-weight:800;line-height:1.1;margin-top:4px}
-.chg{font-size:14px;font-weight:600;margin-left:6px;white-space:nowrap}
-.up{color:var(--win)}.dn{color:var(--loss)}
-.wdl{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:10px 0 6px;background:var(--panel2)}
+.card .lab{display:flex;gap:6px;align-items:center;font-weight:600;font-size:14px}
+.card .big{font-size:clamp(24px,4.6vw,40px);font-weight:800;line-height:1.1;margin-top:2px}
+.card .chg{font-size:13px;font-weight:600;display:block}
+.wdl{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:8px 0 4px;background:var(--panel2)}
 .wdl i,.bar i{display:block}
-@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}.card{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center}.card .big{grid-row:span 2;font-size:34px}.card .wdl,.card .small{grid-column:1/-1}}
+@media(max-width:520px){.card{padding:10px}.card .rec{display:none}.card .lab svg{display:none}}
 </style>
 <main class="wrap">
-  <div class="head" id="head" hidden>
-    <div class="ava" id="ava"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="11" r="6.5" fill="#fff"/><path d="M13 19h14l-2.5 9h-9z" fill="#fff"/><rect x="10" y="29" width="20" height="6" rx="2" fill="#fff"/></svg></div>
-    <div class="who"><h1 id="uname"></h1><p class="mute" id="upd"></p></div>
-    <a class="prof" id="plink" href="#">Profil auf chess.com</a>
-  </div>
-  <div id="msg" class="msg" style="margin-top:20px">Gib oben einen chess.com Benutzernamen ein.</div>
-  <div id="content" hidden>
-  <div class="cards" id="cards"></div>
+  <div id="msg" class="msg">Gib oben einen chess.com Namen ein.</div>
+
+  <!-- UEBERSICHT -->
+  <section id="v-home" hidden>
+    <div class="who"><div class="ava" id="ava"></div><div><h1 id="uname"></h1><p class="mute" id="upd"></p></div><a id="plink" href="#">Profil</a></div>
+    <div class="cards" id="cards"></div>
 
 <style>
-.chart{margin-top:12px}
+.chart{margin-top:10px}
 .chead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
-.fig{position:relative;height:clamp(240px,38vw,340px)}
+.fig{position:relative;height:clamp(200px,32vw,300px)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
-.tip{position:absolute;pointer-events:none;background:#111;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;white-space:nowrap;display:none;z-index:2}
-</style>
-  <section class="panel chart">
-    <div class="chead"><h2 id="ctitle">Wertungsverlauf</h2><span class="mute small" id="csub"></span></div>
-    <div class="fig"><svg id="rsvg" role="img" aria-label="Wertungsverlauf"></svg><div class="tip" id="tip"></div></div>
-  </section>
-
-<style>
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
-.wide{grid-column:span 2}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.kpi{background:var(--panel2);border-radius:8px;padding:10px 12px}
-.kpi .num{font-size:clamp(20px,2.4vw,24px);font-weight:800;line-height:1.15}
+.tip{position:absolute;pointer-events:none;background:#111;border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:13px;white-space:nowrap;display:none;z-index:2}
+.hints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.hint{background:var(--panel);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.hint .ic{width:30px;height:30px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;flex:none}
+.hint b{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:1px}
+@media(max-width:640px){.hints{grid-template-columns:minmax(0,1fr)}}
+details.box{background:var(--panel);border-radius:12px;margin-top:10px}
+details.box>summary{list-style:none;cursor:pointer;padding:14px 16px;font:700 16px Montserrat,sans-serif;display:flex;align-items:center;gap:10px;min-height:52px}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+details.box[open]>summary::after{transform:rotate(-135deg)}
+details.box>summary .sum{font:500 13px Inter,sans-serif;color:var(--mute)}
+details.box .in{padding:0 16px 16px}
 .row{display:grid;grid-template-columns:8em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
-.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--panel2)}
+.bar{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--panel2)}
 .row b{text-align:right;font-family:Montserrat,sans-serif}
-.legend{display:flex;gap:14px;font-size:13px;margin-top:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi{background:var(--panel2);border-radius:10px;padding:10px 12px}
+.kpi .num{font-size:22px;font-weight:800;line-height:1.15}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr);gap:8px}}
+.fig2{position:relative;height:150px}.fig2>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;font-size:13px;margin-top:6px;flex-wrap:wrap}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
-.fig2{position:relative;height:180px}.fig2>svg{position:absolute;inset:0;width:100%;height:100%}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.wide{grid-column:auto}}
 </style>
-  <div class="grid">
-    <section class="panel"><h2>Kennzahlen</h2><div class="kpis" id="kpis"></div></section>
-    <section class="panel"><h2>Nach Farbe</h2><div id="color"></div><h2 style="margin-top:16px">Nach Gegner</h2><div id="opp"></div>
-      <div class="legend"><span style="--c:var(--win)">Sieg</span><span style="--c:var(--draw)">Remis</span><span style="--c:var(--loss)">Niederlage</span></div></section>
-    <section class="panel"><h2>Wie Partien enden</h2><div id="ends"></div></section>
-    <section class="panel wide"><h2>Aktivität, letzte 28 Tage</h2><div class="fig2"><svg id="asvg" role="img" aria-label="Partien pro Tag"></svg></div></section>
-    <section class="panel"><h2>Eröffnungen</h2><div id="opens"></div></section>
-  </div>
+    <section class="panel chart">
+      <div class="chead"><h2 id="ctitle">Wertungsverlauf</h2><span class="mute small" id="csub"></span></div>
+      <div class="fig"><svg id="rsvg" role="img" aria-label="Wertungsverlauf"></svg><div class="tip" id="tip"></div></div>
+    </section>
+    <div class="hints" id="hints"></div>
 
 <style>
-.games{margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
-td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{text-align:left;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.res{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:5px;font:800 13px Montserrat,sans-serif;color:#fff}
+.res{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;font:800 13px Montserrat,sans-serif;color:#fff}
 .res.W{background:var(--win)}.res.L{background:var(--loss)}.res.D{background:#7a7874}
-.pc{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #888;vertical-align:-1px;margin-right:6px}
+.pc{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid #888;vertical-align:-1px;margin-right:6px}
 .pc.w{background:#fff}.pc.b{background:#111}
-.more{margin-top:12px;background:var(--panel2);color:var(--ink);border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer}
+.more{margin-top:10px}
 @media(max-width:820px){.hide-md{display:none}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}.hide-md{display:flow-root}}
-footer{padding:26px 0 40px;font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td.g-res{grid-row:span 2}.stack td.g-mv,.stack td.hide-md{display:none}.stack td.g-date{grid-column:3}.stack td.g-rat{grid-column:3;grid-row:1}.stack td.g-opp{grid-column:2;grid-row:1}.stack td.g-date{grid-row:2}.stack td.g-eco{display:block;grid-column:2;grid-row:2;font-size:12px}}
 </style>
-  <section class="panel games">
-    <h2>Letzte Partien</h2>
-    <table class="stack"><thead><tr><th>Ergebnis</th><th>Gegner</th><th class="hide-md">Eröffnung</th><th>Züge</th><th>Wertung</th><th>Datum</th></tr></thead><tbody id="gbody"></tbody></table>
-    <button class="more" id="more">Mehr anzeigen</button>
+    <details class="box" open id="d-games"><summary>Letzte Partien</summary><div class="in">
+      <table class="stack"><thead><tr><th>Ergebnis</th><th>Gegner</th><th class="hide-md">Eröffnung</th><th>Züge</th><th>Wertung</th><th>Datum</th></tr></thead><tbody id="gbody"></tbody></table>
+      <button class="btn ghost more" id="more">Mehr anzeigen</button>
+    </div></details>
+    <details class="box"><summary>Kennzahlen <span class="sum" id="s-kpi"></span></summary><div class="in"><div class="kpis" id="kpis"></div></div></details>
+    <details class="box"><summary>Farbe und Gegner <span class="sum" id="s-col"></span></summary><div class="in"><div class="two"><div><h3 class="small mute">Nach Farbe</h3><div id="color"></div></div><div><h3 class="small mute">Nach Gegnerstärke</h3><div id="opp"></div></div></div>
+      <div class="legend"><span style="--c:var(--win)">Sieg</span><span style="--c:var(--draw)">Remis</span><span style="--c:var(--loss)">Niederlage</span></div></div></details>
+    <details class="box"><summary>Wie Partien enden</summary><div class="in"><div class="two" id="ends"></div></div></details>
+    <details class="box"><summary>Eröffnungen</summary><div class="in" id="opens"></div></details>
+    <details class="box"><summary>Aktivität, letzte 28 Tage</summary><div class="in"><div class="fig2"><svg id="asvg" role="img" aria-label="Partien pro Tag"></svg></div></div></details>
   </section>
-  </div>
-  <footer class="mute">Daten: öffentliche Schnittstelle von chess.com (Partien der letzten 3 Monate, Wertungen und Bilanz gesamt). Keine offizielle Seite von chess.com.</footer>
+
+<style>
+.lead{font:700 clamp(19px,2.6vw,24px)/1.3 Montserrat,sans-serif;margin:0 0 6px;text-wrap:balance}
+.prog{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden;margin:14px 0 6px}
+.prog i{display:block;height:100%;width:0;background:var(--win);transition:width .3s}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.issues{display:grid;gap:8px}
+.issue{background:var(--panel2);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center}
+.issue .cnt{grid-row:span 2;font:800 22px Montserrat,sans-serif;min-width:2.6ch;text-align:center}
+.issue p{margin:0;font-size:14px}
+.tipbox{margin-top:12px;border:2px solid var(--win);border-radius:12px;padding:14px 16px}
+.tipbox b{display:block;font:700 13px Montserrat,sans-serif;color:var(--win);margin-bottom:2px}
+.gl{display:grid;gap:6px}
+.gl details{background:var(--panel2);border-radius:10px}
+.gl summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px}
+.gl summary::-webkit-details-marker{display:none}
+.gl summary .e{margin-left:auto;white-space:nowrap}
+.gl ul{margin:0;padding:0 12px 12px 46px;font-size:14px}
+.gl li{margin:4px 0}
+</style>
+  <!-- COACH -->
+  <section id="v-coach" hidden>
+    <div class="panel" id="coachStart">
+      <p class="lead">Dein Fehler-Coach</p>
+      <p class="mute" style="margin:0 0 14px">Stockfish rechnet deine letzten Partien direkt im Browser durch und sagt dir, was dich die meisten Punkte kostet. Daraus entstehen Aufgaben für das Training.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="anBtn">Letzte 10 Partien analysieren</button><button class="btn ghost" id="anMore" hidden>10 weitere</button></div>
+      <div id="anProg" hidden><div class="prog"><i id="anBar"></i></div><div class="small mute" id="anTxt"></div></div>
+    </div>
+    <div id="coachOut" hidden>
+      <div class="panel" style="margin-top:10px">
+        <p class="lead" id="cLead"></p><p class="mute small" id="cSub" style="margin:0"></p>
+        <div class="tiles" id="cTiles"></div>
+        <h2>Worauf du achten musst</h2>
+        <div class="issues" id="cIssues"></div>
+        <div class="tipbox" id="cTip"></div>
+        <div style="margin-top:14px"><button class="btn" id="toTrain">Aufgaben aus deinen Fehlern lösen</button></div>
+      </div>
+      <details class="box"><summary>Fehler pro Partie <span class="sum" id="s-gl"></span></summary><div class="in"><div class="gl" id="cGames"></div></div></details>
+    </div>
+  </section>
+
+<style>
+.train{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+@media(max-width:820px){.train{grid-template-columns:minmax(0,1fr)}}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:100%;max-width:min(560px,calc(100vh - 230px));border-radius:8px;overflow:hidden;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media(max-width:820px){.board{max-width:100%}}
+.sq{position:relative;border:0;padding:0;display:grid;place-items:center;font-size:clamp(28px,7.4vw,54px);line-height:1;aspect-ratio:1}
+.sq.l{background:var(--sl)}.sq.d{background:var(--sd)}
+.sq.last.l{background:#f6f68a}.sq.last.d{background:#bbcb44}
+.sq.sel{box-shadow:inset 0 0 0 4px #f2c94c}
+.sq.hintsq{box-shadow:inset 0 0 0 4px #4ca9e0}
+.sq.ok{box-shadow:inset 0 0 0 5px var(--win)}
+.sq.bad{box-shadow:inset 0 0 0 5px var(--loss)}
+.sq .p{pointer-events:none}
+.p.w{color:#fff;text-shadow:0 0 1px #000,0 0 2px #000,0 2px 2px rgba(0,0,0,.5)}
+.p.b{color:#1d1c1a;text-shadow:0 0 1px #fff3}
+.sq .co{position:absolute;font:600 10px Inter,sans-serif;opacity:.75}
+.sq .co.r{left:3px;top:2px}.sq .co.f{right:3px;bottom:1px}
+.sq.l .co{color:var(--sd)}.sq.d .co{color:var(--sl)}
+.side h2{margin-bottom:4px}
+.fb{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14px;background:var(--panel2)}
+.fb.ok{background:#2f4a1d}.fb.bad{background:#4a2121}
+.pzbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pzbtns .btn{padding:0 8px}
+.score{display:flex;gap:16px;margin-top:14px;font-size:14px}
+</style>
+  <!-- TRAINING -->
+  <section id="v-train" hidden>
+    <div id="trainEmpty" class="panel"><p class="lead">Training aus deinen eigenen Fehlern</p><p class="mute" style="margin:0 0 14px">Hier landen alle Stellungen, in denen du einen groben Fehler gemacht oder ein Matt übersehen hast. Lass zuerst den Coach deine Partien analysieren.</p><button class="btn" id="goCoach">Zum Coach</button></div>
+    <div id="trainBox" class="train" hidden>
+      <div class="panel" style="padding:10px"><div class="board" id="board"></div></div>
+      <div class="panel side">
+        <div class="small mute" id="pzNo"></div>
+        <h2 id="pzTitle"></h2>
+        <p class="small mute" id="pzCtx" style="margin:0"></p>
+        <div class="fb" id="pzFb"></div>
+        <div class="pzbtns"><button class="btn ghost" id="pzHint">Tipp</button><button class="btn ghost" id="pzSol">Lösung</button><button class="btn" id="pzNext">Weiter</button></div>
+        <div class="score"><span><b class="up" id="pzOk">0</b> gelöst</span><span><b id="pzLeft">0</b> offen</span><a href="#" id="pzGame" class="small" style="margin-left:auto">Zur Partie</a></div>
+      </div>
+    </div>
+  </section>
+
+<style>
+.gform{display:flex;gap:8px;flex-wrap:wrap}
+.gform input{flex:1 1 260px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 12px;font-size:16px}
+.pow{display:flex;gap:14px;align-items:center;margin-top:12px;border:2px solid var(--gold);border-radius:12px;padding:12px 14px}
+.pow .ava{width:44px;height:44px}
+.lb td:first-child{width:2.5em;font:800 15px Montserrat,sans-serif;color:var(--mute)}
+.lb .nm{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;font-weight:600;text-align:left;min-height:32px}
+.lb .nm .ava{width:28px;height:28px;border-radius:6px}
+.h2h{display:grid;gap:6px}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:14px}
+.duel .sc{font:800 18px Montserrat,sans-serif;white-space:nowrap}
+.duel .r{text-align:right}
+</style>
+  <!-- GRUPPE -->
+  <section id="v-group" hidden>
+    <div class="panel">
+      <p class="lead">Freundesgruppe</p>
+      <p class="mute small" style="margin:0 0 12px">Füge Freunde hinzu, mehrere Namen mit Komma trennen. Der Link oben enthält die Gruppe, du kannst ihn direkt verschicken.</p>
+      <form class="gform" id="gform"><input id="ginput" placeholder="Namen hinzufügen, z. B. Mattis_15" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Namen der Gruppe"><button class="btn">Hinzufügen</button></form>
+      <div class="small mute" id="gmsg" style="margin-top:10px"></div>
+    </div>
+    <div id="gOut" hidden>
+      <div class="pow" id="gPow"></div>
+      <section class="panel" style="margin-top:10px"><h2 id="gTitle">Rangliste</h2><table class="lb"><thead><tr><th>#</th><th>Spieler</th><th class="n" style="text-align:right">Wertung</th><th class="n" style="text-align:right">7 Tage</th><th class="n hide-sm" style="text-align:right">Partien</th></tr></thead><tbody id="gBody"></tbody></table></section>
+      <details class="box" open><summary>Direkte Duelle <span class="sum" id="s-h2h"></span></summary><div class="in"><div class="h2h" id="gH2h"></div></div></details>
+    </div>
+  </section>
+
+<style>
+footer{padding:26px 0 30px;font-size:12px}
+@media(max-width:600px){.hide-sm{display:none}}
+</style>
+  <footer class="mute">Daten von der öffentlichen Schnittstelle von chess.com (Partien der letzten 3 Monate). Analyse mit Stockfish im Browser. Keine offizielle Seite von chess.com.</footer>
 </main>
 
-<script>
-{
-const API='https://api.chess.com/pub/player/';
-const NAMES={r:'Rapid',z:'Blitz',b:'Bullet',all:'Alle'};
-const DRAW=new Set(['repetition','stalemate','agreed','insufficient','timevsinsufficient','50move']);
-const ENDW={checkmated:'Schachmatt',resigned:'Aufgabe',timeout:'Zeit',abandoned:'Partie verlassen'};
-const ENDL={checkmated:'Schachmatt',resigned:'Aufgegeben',timeout:'Zeit',abandoned:'Verlassen'};
-const ENDD={repetition:'Wiederholung',stalemate:'Patt',agreed:'Vereinbart',insufficient:'Kein Matt möglich',timevsinsufficient:'Zeit, kein Matt möglich','50move':'50-Züge-Regel'};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nice=s=>s.replace(/\b(King|Queen|Bishop|Petrov|Bird|Alekhine|Owen)s\b/g,"$1's");
-const $=id=>document.getElementById(id);
-let D=null,mode='r',shown=15,loading=0;
-try{const m=localStorage.getItem('mode');if(m&&NAMES[m])mode=m}catch(e){}
-
-function msg(t,err){const m=$('msg');m.hidden=!t;m.textContent=t||'';m.className='msg'+(err?' err':'')}
-
-async function loadLive(user){
-  const my=++loading;msg('Lade Daten von '+user+' …');
-  const j=async u=>{const r=await fetch(u);if(r.status===404)throw new Error('404');if(!r.ok)throw new Error('http '+r.status);return r.json()};
-  const prof=await j(API+encodeURIComponent(user));
-  const st=await j(API+encodeURIComponent(user)+'/stats');
-  const arch=(await j(API+encodeURIComponent(user)+'/games/archives')).archives||[];
-  let gs=[];const take=arch.slice(-3);
-  for(let i=0;i<take.length;i++){if(my!==loading)return null;msg(`Lade Partien … Monat ${i+1} von ${take.length}`);gs=gs.concat((await j(take[i])).games||[])}
-  const u=(prof.username||user).toLowerCase();
-  gs=gs.filter(g=>g.rules==='chess').sort((a,b)=>a.end_time-b.end_time);
-  const S={};for(const k of ['rapid','blitz','bullet']){const v=st['chess_'+k];if(v)S[k]={last:v.last?.rating,best:v.best?.rating,w:v.record?.win,l:v.record?.loss,d:v.record?.draw}}
-  const tcs={rapid:'r',blitz:'z',bullet:'b',daily:'d'};
-  const games=gs.map(g=>{const w=g.white.username.toLowerCase()===u;const me=w?g.white:g.black,op=w?g.black:g.white;
-    const eco=((g.pgn||'').match(/\[ECOUrl "[^"]*\/openings\/([^"]*)"\]/)||[])[1]||'';
-    const mt=(g.pgn||'').split('\n\n')[1]||'';const mv=(mt.replace(/\{[^}]*\}/g,'').match(/\d+\.(?!\.)/g)||[]).length;
-    return [g.end_time,tcs[g.time_class]||'x',g.time_control,w?'w':'b',me.result,op.result,me.rating,op.username,op.rating,eco.split('-').slice(0,4).join(' '),mv,(g.url.match(/(\d+)$/)||[])[1]||'']});
-  return {updated:new Date().toISOString(),user:prof.username||user,avatar:prof.avatar||'',stats:S,games,live:true};
-}
-
-function prep(d){
-  const last={};
-  return d.games.filter(g=>g[4]!=='aborted'&&g[1]!=='d'&&g[1]!=='x').map(g=>{
-    const [t,m,tc,col,res,ores,my,op,opr,eco,mv,id]=g;
-    const o=res==='win'?'W':DRAW.has(res)?'D':'L';
-    const prev=last[m];last[m]=my;
-    return {t:t*1000,m,tc,col,res,ores,my,op,opr,eco:eco||'Unbekannt',mv,id,o,chg:prev==null?null:my-prev};
-  });
-}
-function sel(){return mode==='all'?D.G:D.G.filter(g=>g.m===mode)}
-function cnt(L){const c={W:0,D:0,L:0};L.forEach(g=>c[g.o]++);return c}
-function pct(a,n){return n?Math.round(100*a/n):0}
-function bar(c){const n=c.W+c.D+c.L||1;return `<i style="width:${100*c.W/n}%;background:var(--win)"></i><i style="width:${100*c.D/n}%;background:var(--draw)"></i><i style="width:${100*c.L/n}%;background:var(--loss)"></i>`}
-function fmtD(ts){return new Date(ts).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}
-function icon(m){return {r:'<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="#81b64c" stroke-width="2.5"/><path d="M12 9v4l3 2" stroke="#81b64c" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',z:'<svg width="22" height="22" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z" fill="#f7c631"/></svg>',b:'<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 14c0-5 4-9 9-9h3l4 4v3c0 5-4 9-9 9H8z" fill="#c9a26b"/></svg>'}[m]||''}
-
-function cards(){
-  const S=D.stats,key={r:'rapid',z:'blitz',b:'bullet'};
-  $('cards').innerHTML=['r','z','b'].map(m=>{
-    const s=S[key[m]]||{};const L=D.G.filter(g=>g.m===m);
-    const wk=Date.now()-7*864e5;const before=L.filter(g=>g.t<wk).at(-1);const cur=s.last??L.at(-1)?.my;
-    const ch=before&&cur!=null?cur-before.my:null;
-    const c={W:s.w||0,D:s.d||0,L:s.l||0};const n=c.W+c.D+c.L;
-    return `<button class="card" data-m="${m}" aria-pressed="${mode===m}"><div class="lab">${icon(m)}${NAMES[m]}</div>
-      <div class="big num">${cur??'–'}${ch!=null?`<span class="chg ${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch} in 7 Tagen</span>`:''}</div>
-      <div class="mute small">Bestwert ${s.best??'–'}</div>
-      <div class="wdl">${bar(c)}</div>
-      <div class="small mute">${c.W} S · ${c.D} R · ${c.L} N · ${pct(c.W,n)} % Siege</div></button>`}).join('');
-  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-}
-
-const rsvg=$('rsvg'),tip=$('tip');let pts=[];
-function rchart(){
-  if(!D)return;
-  const L=mode==='all'?D.G.filter(g=>g.m==='r'):sel();
-  $('ctitle').textContent='Wertungsverlauf '+(mode==='all'?'Rapid':NAMES[mode]);
-  const W=rsvg.clientWidth,H=rsvg.clientHeight;
-  if(!W)return;if(!L.length){rsvg.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#a7a6a2" text-anchor="middle">Keine Partien in diesem Modus</text>`;$('csub').textContent='';pts=[];return}
-  const sm=W<520,pad={l:sm?36:44,r:12,t:16,b:26};
-  const ys=L.map(g=>g.my),lo=Math.floor((Math.min(...ys)-20)/50)*50,hi=Math.ceil((Math.max(...ys)+20)/50)*50;
-  const x=i=>pad.l+(L.length<2?(W-pad.l-pad.r)/2:i*(W-pad.l-pad.r)/(L.length-1)),y=v=>pad.t+(hi-v)*(H-pad.t-pad.b)/(hi-lo||1);
-  pts=L.map((g,i)=>({x:x(i),y:y(g.my),g}));
-  const best=Math.max(...ys);let grid='';const step=(hi-lo)>(sm?300:400)?100:50;
-  for(let v=lo;v<=hi;v+=step)grid+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#45423e"/><text x="${pad.l-6}" y="${y(v)+4}" fill="#a7a6a2" font-size="12" text-anchor="end">${v}</text>`;
-  const days=[];let ld='';L.forEach((g,i)=>{const d=fmtD(g.t);if(d!==ld){days.push([i,d]);ld=d}});
-  let lastX=-1e9,xl='';const gap=sm?70:56;
-  days.forEach(([i,d])=>{const X=x(i);if(X-lastX>=gap&&X>pad.l+14&&X<W-pad.r-14){xl+=`<text x="${X}" y="${H-7}" fill="#a7a6a2" font-size="12" text-anchor="middle">${d}</text>`;lastX=X}});
-  const line=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+','+p.y.toFixed(1)).join('');
-  const area=line+`L${pts.at(-1).x},${H-pad.b}L${pts[0].x},${H-pad.b}Z`;const lp=pts.at(-1);
-  rsvg.innerHTML=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#81b64c" stop-opacity=".45"/><stop offset="1" stop-color="#81b64c" stop-opacity="0"/></linearGradient></defs>${grid}
-   <line x1="${pad.l}" x2="${W-pad.r}" y1="${y(best)}" y2="${y(best)}" stroke="#f7c631" stroke-dasharray="5 5" opacity=".7"/>
-   <text x="${W-pad.r}" y="${y(best)-6}" fill="#f7c631" font-size="12" text-anchor="end">Bestwert ${best}</text>
-   <path d="${area}" fill="url(#ga)"/><path d="${line}" fill="none" stroke="#81b64c" stroke-width="2.5" stroke-linejoin="round"/>
-   ${xl}<circle cx="${lp.x}" cy="${lp.y}" r="5" fill="#fff" stroke="#81b64c" stroke-width="3"/><g id="hov"></g>`;
-  $('csub').textContent=`${L.length} Partien · jetzt ${lp.g.my}`;
-}
-function hover(e){
-  if(!pts.length)return;const r=rsvg.getBoundingClientRect(),mx=e.clientX-r.left;
-  let p=pts[0];for(const q of pts)if(Math.abs(q.x-mx)<Math.abs(p.x-mx))p=q;
-  const h=$('hov');if(h)h.innerHTML=`<line x1="${p.x}" x2="${p.x}" y1="0" y2="${r.height}" stroke="#fff" opacity=".2"/><circle cx="${p.x}" cy="${p.y}" r="5" fill="#81b64c"/>`;
-  const g=p.g;tip.style.display='block';
-  tip.textContent=`${fmtD(g.t)} · ${g.my}${g.chg!=null?` (${g.chg>=0?'+':''}${g.chg})`:''} · ${g.o==='W'?'Sieg':g.o==='D'?'Remis':'Niederlage'} gegen ${g.op} (${g.opr})`;
-  const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(0,p.x-tw/2),r.width-tw)+'px';tip.style.top=Math.max(0,p.y-44)+'px';
-}
-rsvg.addEventListener('pointermove',hover);rsvg.addEventListener('pointerdown',hover);
-rsvg.addEventListener('pointerleave',()=>{tip.style.display='none';const h=$('hov');if(h)h.innerHTML=''});
-const ro=new ResizeObserver(()=>{rchart();achart()});ro.observe(rsvg);ro.observe($('asvg'));
-
-function stats(){
-  const L=sel(),c=cnt(L),n=L.length;
-  let cur=0,curT='',best=0,run=0;
-  L.forEach(g=>{if(g.o==='W'){run++;best=Math.max(best,run)}else run=0});
-  for(let i=L.length-1;i>=0;i--){if(i===L.length-1){curT=L[i].o;cur=1}else if(L[i].o===curT)cur++;else break}
-  const tn={W:'Siege',D:'Remis',L:'Niederlagen'}[curT]||'';
-  const avgMv=n?Math.round(L.reduce((a,g)=>a+g.mv,0)/n):0,avgOp=n?Math.round(L.reduce((a,g)=>a+g.opr,0)/n):0;
-  const k=[[n,'Partien'],[pct(c.W,n)+' %','Siege'],[pct(c.W+c.D/2,n)+' %','Punkte'],[cur?cur+'×':'–',cur?tn+' in Folge':'aktuelle Serie'],[best,'längste Siegesserie'],[avgMv,'Züge pro Partie'],[avgOp,'Gegner im Schnitt'],[c.D,'Remis']];
-  $('kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><div class="num">${esc(v)}</div><div class="mute small">${l}</div></div>`).join('');
-  const row=(lab,L2)=>{const c2=cnt(L2),n2=L2.length;return `<div class="row"><span>${lab} <span class="mute">(${n2})</span></span><div class="bar">${bar(c2)}</div><b>${pct(c2.W+c2.D/2,n2)} %</b></div>`};
-  $('color').innerHTML=row('Weiß',L.filter(g=>g.col==='w'))+row('Schwarz',L.filter(g=>g.col==='b'));
-  $('opp').innerHTML=row('stärker',L.filter(g=>g.opr-g.my>50))+row('ähnlich',L.filter(g=>Math.abs(g.opr-g.my)<=50))+row('schwächer',L.filter(g=>g.my-g.opr>50));
-  const grp=(arr,map)=>{const m={};arr.forEach(g=>{const k2=map[g.o==='W'?g.ores:g.res]||'Sonstiges';m[k2]=(m[k2]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
-  const list=(title,col,arr,tot)=>`<div class="small" style="margin:10px 0 4px;font-weight:600">${title} (${tot})</div>`+arr.map(([k2,v])=>`<div class="row"><span>${esc(k2)}</span><div class="bar"><i style="width:${100*v/(tot||1)}%;background:${col}"></i></div><b>${v}</b></div>`).join('');
-  const Wl=L.filter(g=>g.o==='W'),Ll=L.filter(g=>g.o==='L'),Dl=L.filter(g=>g.o==='D');
-  $('ends').innerHTML=list('Siege durch','var(--win)',grp(Wl,ENDW),Wl.length)+list('Niederlagen durch','var(--loss)',grp(Ll,ENDL),Ll.length)+list('Remis durch','var(--draw)',grp(Dl,ENDD),Dl.length);
-  const om={};L.forEach(g=>{const k2=g.eco.replace(/ \d.*$/,'').replace(/^(\S+ \S+ \S+).*/,'$1');(om[k2]=om[k2]||[]).push(g)});
-  const ol=Object.entries(om).sort((a,b)=>b[1].length-a[1].length).slice(0,7);
-  $('opens').innerHTML=ol.map(([k2,arr])=>{const c2=cnt(arr);return `<div class="row" style="grid-template-columns:minmax(0,1fr) 5em 3.2em"><span>${esc(nice(k2))} <span class="mute">(${arr.length})</span></span><div class="bar">${bar(c2)}</div><b>${pct(c2.W+c2.D/2,arr.length)} %</b></div>`}).join('')||'<p class="mute">Noch keine Partien</p>';
-}
-
-function achart(){
-  const s=$('asvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!D)return;
-  const L=sel(),days=[];const today=new Date();today.setHours(0,0,0,0);
-  for(let i=27;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);days.push({d,c:{W:0,D:0,L:0}})}
-  L.forEach(g=>{const d=new Date(g.t);d.setHours(0,0,0,0);const k=Math.round((d-days[0].d)/864e5);if(k>=0&&k<28)days[k].c[g.o]++});
-  const mx=Math.max(1,...days.map(x=>x.c.W+x.c.D+x.c.L));
-  const pad={l:28,r:6,t:8,b:22},bw=(W-pad.l-pad.r)/28,hh=H-pad.t-pad.b;
-  let out=`<text x="${pad.l-6}" y="${pad.t+10}" fill="#a7a6a2" font-size="12" text-anchor="end">${mx}</text><line x1="${pad.l}" x2="${W-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}" stroke="#45423e"/>`;
-  days.forEach((x,i)=>{let y0=H-pad.b;const X=pad.l+i*bw+bw*.15,w=bw*.7;
-    [['W','#81b64c'],['D','#a7a6a2'],['L','#e05252']].forEach(([k,c])=>{const h=hh*x.c[k]/mx;if(h>0){y0-=h;out+=`<rect x="${X}" y="${y0}" width="${w}" height="${h}" fill="${c}" rx="1.5"/>`}});
-    if(i%(W<520?7:4)===0||i===27)out+=`<text x="${X+w/2}" y="${H-6}" fill="#a7a6a2" font-size="11" text-anchor="middle">${i===27?'heute':fmtD(x.d)}</text>`});
-  s.innerHTML=out;
-}
-
-function games(){
-  const L=sel().slice().reverse(),show=L.slice(0,shown);
-  $('gbody').innerHTML=show.map(g=>`<tr><td><span class="res ${g.o}">${g.o==='W'?'S':g.o==='D'?'R':'N'}</span> <span class="mute small">${mode==='all'?NAMES[g.m]:''}</span></td>
-    <td><span class="pc ${g.col}" title="${g.col==='w'?'Weiß':'Schwarz'}"></span><a href="https://www.chess.com/game/live/${esc(g.id)}">${esc(g.op)}</a> <span class="mute">(${esc(g.opr)})</span></td>
-    <td class="mute hide-md">${esc(nice(g.eco))}</td><td class="n">${esc(g.mv)}</td>
-    <td class="n">${esc(g.my)} ${g.chg!=null?`<span class="${g.chg>=0?'up':'dn'}">${g.chg>=0?'+':''}${g.chg}</span>`:''}</td>
-    <td class="n mute">${fmtD(g.t)}</td></tr>`).join('')||'<tr><td class="mute">Keine Partien in diesem Modus</td></tr>';
-  $('more').style.display=L.length>shown?'':'none';
-}
-$('more').onclick=()=>{shown+=20;games()};
-
-function setMode(m){mode=m;shown=15;try{localStorage.setItem('mode',m)}catch(e){}
-  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if(D)render()}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-function render(){cards();rchart();stats();achart();games()}
-
-function show(d,note){
-  D=d;D.G=prep(d);
-  $('head').hidden=false;$('content').hidden=false;
-  $('uname').textContent=d.user;$('plink').href='https://www.chess.com/member/'+encodeURIComponent(d.user);
-  const a=$('ava');if(d.avatar&&d.live){const im=new Image();im.alt='';im.onload=()=>{a.innerHTML='';a.appendChild(im)};im.src=d.avatar}
-  const u=new Date(d.updated);
-  $('upd').textContent=(d.live?'Live geladen: ':'Stand: ')+u.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+', '+u.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr · '+D.G.length+' Partien';
-  msg(note||'',false);setMode(mode);
-}
-
-async function load(user){
-  user=(user||'').trim();if(!user)return;
-  $('sinput').value=user;
-  try{const url=new URL(location.href);url.searchParams.set('u',user);history.replaceState(null,'',url)}catch(e){}
-  try{localStorage.setItem('user',user)}catch(e){}
-  try{const d=await loadLive(user);if(d)show(d)}
-  catch(e){
-    if(e.message==='404'){D=null;$('head').hidden=true;$('content').hidden=true;msg('Spieler "'+user+'" wurde auf chess.com nicht gefunden.',true);return}
-    try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
-      if(d.user.toLowerCase()===user.toLowerCase()){show(d,'Live-Abruf ist hier nicht möglich. Angezeigt werden die gespeicherten Daten.');return}
-      msg('Live-Abruf ist hier nicht möglich. Öffne die Seite über ihre Web-Adresse, dann lädt sie jeden Spieler.',true);
-    }catch(_){msg('Daten konnten nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal.',true)}
-  }
-}
-$('sform').addEventListener('submit',e=>{e.preventDefault();load($('sinput').value)});
-
-let start='';
-try{start=new URLSearchParams(location.search).get('u')||''}catch(e){}
-if(!start&&location.hash.length>1)start=decodeURIComponent(location.hash.slice(1));
-if(!start){try{start=localStorage.getItem('user')||''}catch(e){}}
-if(!start)start='theosdw';
-load(start);
-}
-</script>
+<script src="chess.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
