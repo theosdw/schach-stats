@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Schach-Stats</title>
-<meta name="description" content="Schach-Statistiken, Fehler-Coach und Training aus den eigenen Partien für jeden chess.com Spieler.">
+<meta name="description" content="Schach-Statistiken, Partieanalyse mit Zugbewertung und Training aus den eigenen Partien für jeden chess.com Spieler.">
 <meta name="theme-color" content="#22211e">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -22,6 +22,9 @@
 <meta name="twitter:title" content="Schach-Stats: Deine Partien, dein Coach">
 <meta name="twitter:description" content="Wertung, Fehler-Coach und Aufgaben aus deinen eigenen chess.com Partien.">
 <meta name="twitter:image" content="https://theosdw.github.io/schach-stats/og.png">
+<link rel="stylesheet" href="cg/chessground.base.css">
+<link rel="stylesheet" href="cg/chessground.cburnett.css">
+<link rel="stylesheet" href="cg/board.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -202,76 +205,120 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   </section>
 
 <style>
+/* ---- Analyse ---- */
 .lead{font:700 clamp(19px,2.6vw,24px)/1.3 Montserrat,sans-serif;margin:0 0 6px;text-wrap:balance}
-.prog{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden;margin:14px 0 6px}
+.prog{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;margin:10px 0 4px}
 .prog i{display:block;height:100%;width:0;background:var(--win);transition:width .3s}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
-@media(max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.issues{display:grid;gap:8px}
+.glist{display:grid;gap:6px}
+.gi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--panel2);border:0;border-radius:12px;padding:10px 12px;text-align:left;min-height:56px}
+.gi:hover{background:#3d3b37}
+.gi .o{font-weight:600;overflow-wrap:anywhere}
+.gi .acc{font:800 15px Montserrat,sans-serif;text-align:right;white-space:nowrap}
+.gi .acc small{display:block;font:500 11px Inter,sans-serif;color:var(--mute)}
+.pat{display:grid;gap:8px}
 .issue{background:var(--panel2);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center}
 .issue .cnt{grid-row:span 2;font:800 22px Montserrat,sans-serif;min-width:2.6ch;text-align:center}
 .issue p{margin:0;font-size:14px}
-.tipbox{margin-top:12px;border:2px solid var(--win);border-radius:12px;padding:14px 16px}
+.tipbox{margin-top:10px;border:2px solid var(--win);border-radius:12px;padding:12px 14px;font-size:14px}
 .tipbox b{display:block;font:700 13px Montserrat,sans-serif;color:var(--win);margin-bottom:2px}
-.gl{display:grid;gap:6px}
-.gl details{background:var(--panel2);border-radius:10px}
-.gl summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px}
-.gl summary::-webkit-details-marker{display:none}
-.gl summary .e{margin-left:auto;white-space:nowrap}
-.gl ul{margin:0;padding:0 12px 12px 46px;font-size:14px}
-.gl li{margin:4px 0}
+.rv{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+@media(max-width:900px){.rv{grid-template-columns:minmax(0,1fr)}}
+.bwrap{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
+.ebar{position:relative;border-radius:5px;overflow:hidden;background:#403d39}
+.ebar i{position:absolute;left:0;right:0;bottom:0;background:#f4f4f2;transition:height .35s cubic-bezier(.2,.8,.2,1)}
+.ebar span{position:absolute;left:0;right:0;font:700 9px Inter,sans-serif;text-align:center;z-index:1}
+.ebar span.t{top:4px;color:#f4f4f2}.ebar span.b{bottom:4px;color:#403d39}
+.bd{position:relative;width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden}
+.bd .cg-wrap{width:100%;height:100%}
+.badge{position:absolute;width:5.2%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:800 11px/1 Montserrat,sans-serif;color:#fff;z-index:20;box-shadow:0 2px 4px rgba(0,0,0,.4);transform:translate(-55%,-45%);pointer-events:none;transition:left .2s,top .2s}
+@media(max-width:600px){.badge{font-size:9px;width:6.6%}}
+.navb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.navb .btn{padding:0;font-size:20px}
+.rp{display:grid;gap:10px}
+.players{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+.players .pl b{display:block;overflow-wrap:anywhere;font-size:14px}
+.accb{display:inline-block;margin-top:4px;font:800 20px Montserrat,sans-serif;padding:4px 12px;border-radius:8px}
+.accb.w{background:#f4f4f2;color:#22211e}.accb.k{background:#403d39;color:#fff}
+.ctab{width:100%;border-collapse:collapse;font-size:14px}
+.ctab td{padding:5px 6px;border:0}
+.ctab td.n{text-align:center;font:700 14px Montserrat,sans-serif;width:3.5em}
+.ic{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font:800 10px/1 Montserrat,sans-serif;vertical-align:middle;flex:none}
+.fbx{border-radius:12px;padding:12px 14px;background:var(--panel2);display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;min-height:84px}
+.fbx .ic{width:28px;height:28px;font-size:12px;margin-top:2px}
+.fbx h3{margin:0;font-size:16px}
+.fbx p{margin:0;font-size:14px;color:#d8d6d1;grid-column:2}
+.fbx .ev{font:700 13px Montserrat,sans-serif;color:var(--mute);margin-left:6px}
+.fbx .acts{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.fbx .acts .btn{min-height:36px;font-size:13px;padding:0 12px}
+.egraph{position:relative;height:90px;border-radius:8px;overflow:hidden;background:#403d39;cursor:pointer}
+.egraph svg{position:absolute;inset:0;width:100%;height:100%}
+.mlist{max-height:300px;overflow:auto;border-radius:10px;background:var(--panel2);padding:6px;display:grid;grid-template-columns:2.6em 1fr 1fr;gap:2px 4px;font-size:14px;align-content:start}
+@media(max-width:900px){.mlist{max-height:none}}
+.mlist .no{color:var(--mute);text-align:right;padding:6px 4px 6px 0}
+.mv{display:flex;align-items:center;gap:6px;border:0;background:none;border-radius:6px;padding:5px 6px;text-align:left;font-weight:600;min-height:32px}
+.mv:hover{background:#45423e}
+.mv.cur{background:#5a5752}
+.mv .ic{width:18px;height:18px;font-size:8px}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mute)}
+.legend2 span{display:flex;align-items:center;gap:5px}
+.legend2 .ic{width:16px;height:16px;font-size:7px}
 </style>
-  <!-- COACH -->
+  <!-- ANALYSE -->
   <section id="v-coach" hidden>
-    <div class="panel" id="coachStart">
-      <p class="lead">Dein Fehler-Coach</p>
-      <p class="mute" style="margin:0 0 14px">Stockfish rechnet deine letzten Partien direkt im Browser durch und sagt dir, was dich die meisten Punkte kostet. Daraus entstehen Aufgaben für das Training.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="anBtn">Letzte 10 Partien analysieren</button><button class="btn ghost" id="anMore" hidden>10 weitere</button></div>
-      <div id="anProg" hidden><div class="prog"><i id="anBar"></i></div><div class="small mute" id="anTxt"></div></div>
-    </div>
-    <div id="coachOut" hidden>
-      <div class="panel" style="margin-top:10px">
-        <p class="lead" id="cLead"></p><p class="mute small" id="cSub" style="margin:0"></p>
-        <div class="tiles" id="cTiles"></div>
-        <h2>Worauf du achten musst</h2>
-        <div class="issues" id="cIssues"></div>
-        <div class="tipbox" id="cTip"></div>
-        <div style="margin-top:14px"><button class="btn" id="toTrain">Aufgaben aus deinen Fehlern lösen</button></div>
+    <div id="alist">
+      <div class="panel">
+        <p class="lead">Partieanalyse</p>
+        <p class="mute small" style="margin:0 0 12px">Wähle eine Partie. Stockfish rechnet sie in deinem Browser durch und bewertet jeden Zug, von brillant bis Patzer.</p>
+        <div class="glist" id="glist"></div>
+        <button class="btn ghost more" id="gmore">Ältere Partien</button>
       </div>
-      <details class="box"><summary>Fehler pro Partie <span class="sum" id="s-gl"></span></summary><div class="in"><div class="gl" id="cGames"></div></div></details>
+      <details class="box" id="patBox"><summary>Deine Muster <span class="sum" id="s-pat"></span></summary><div class="in">
+        <p class="small mute" style="margin:0 0 10px" id="patSub"></p>
+        <div class="pat" id="patIssues"></div><div class="tipbox" id="patTip"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="patRun">Letzte 10 Partien analysieren</button></div>
+        <div id="patProg" hidden><div class="prog"><i id="patBar"></i></div><div class="small mute" id="patTxt"></div></div>
+      </div></details>
+    </div>
+    <div id="review" hidden>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><button class="btn ghost" id="rvBack" style="white-space:nowrap;flex:none">‹ Partien</button><div class="small mute" id="rvTitle" style="overflow-wrap:anywhere"></div></div>
+      <div id="rvLoad" class="panel" hidden><p class="lead" style="font-size:18px">Stockfish analysiert die Partie …</p><div class="prog"><i id="rvBar"></i></div><div class="small mute" id="rvTxt"></div></div>
+      <div class="rv" id="rvMain" hidden>
+        <div>
+          <div class="panel" style="padding:10px">
+            <div class="small" id="rvTop" style="display:flex;justify-content:space-between;margin:0 0 6px 30px;font-weight:600"></div>
+            <div class="bwrap"><div class="ebar" id="ebar"><span class="t" id="ebT"></span><i id="ebW"></i><span class="b" id="ebB"></span></div><div class="bd"><div id="rvBoard" style="width:100%;height:100%"></div><div id="rvBadge" class="badge" hidden></div></div></div>
+            <div class="small" id="rvBot" style="display:flex;justify-content:space-between;margin:6px 0 0 30px;font-weight:600"></div>
+            <div class="navb"><button class="btn ghost" id="nFirst" aria-label="Anfang">«</button><button class="btn ghost" id="nPrev" aria-label="Zurück">‹</button><button class="btn" id="nNext" aria-label="Weiter">›</button><button class="btn ghost" id="nLast" aria-label="Ende">»</button></div>
+          </div>
+        </div>
+        <div class="rp">
+          <div class="fbx" id="fbx"></div>
+          <div class="panel"><div class="players" id="rvPlayers"></div></div>
+          <div class="egraph" id="egraph"><svg id="egsvg"></svg></div>
+          <div class="mlist" id="mlist"></div>
+          <details class="box" style="margin:0"><summary>Übersicht der Züge</summary><div class="in"><table class="ctab" id="ctab"></table></div></details>
+        </div>
+      </div>
     </div>
   </section>
 
 <style>
-.train{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
-@media(max-width:820px){.train{grid-template-columns:minmax(0,1fr)}}
-.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:100%;max-width:min(560px,calc(100vh - 230px));border-radius:8px;overflow:hidden;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-@media(max-width:820px){.board{max-width:100%}}
-.sq{position:relative;border:0;padding:0;display:grid;place-items:center;font-size:clamp(28px,7.4vw,54px);line-height:1;aspect-ratio:1}
-.sq.l{background:var(--sl)}.sq.d{background:var(--sd)}
-.sq.last.l{background:#f6f68a}.sq.last.d{background:#bbcb44}
-.sq.sel{box-shadow:inset 0 0 0 4px #f2c94c}
-.sq.hintsq{box-shadow:inset 0 0 0 4px #4ca9e0}
-.sq.ok{box-shadow:inset 0 0 0 5px var(--win)}
-.sq.bad{box-shadow:inset 0 0 0 5px var(--loss)}
-.sq .p{pointer-events:none}
-.p.w{color:#fff;text-shadow:0 0 1px #000,0 0 2px #000,0 2px 2px rgba(0,0,0,.5)}
-.p.b{color:#1d1c1a;text-shadow:0 0 1px #fff3}
-.sq .co{position:absolute;font:600 10px Inter,sans-serif;opacity:.75}
-.sq .co.r{left:3px;top:2px}.sq .co.f{right:3px;bottom:1px}
-.sq.l .co{color:var(--sd)}.sq.d .co{color:var(--sl)}
+.train{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media(max-width:900px){.train{grid-template-columns:minmax(0,1fr)}}
+.tb{max-width:min(600px,calc(100vh - 200px));margin:0 auto}
+@media(max-width:900px){.tb{max-width:100%}}
 .side h2{margin-bottom:4px}
 .fb{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14px;background:var(--panel2)}
-.fb.ok{background:#2f4a1d}.fb.bad{background:#4a2121}
+.fb.ok{background:#2f4a1d;animation:pop .3s ease}.fb.bad{background:#4a2121}
 .pzbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pzbtns .btn{padding:0 8px}
 .score{display:flex;gap:16px;margin-top:14px;font-size:14px}
 </style>
   <!-- TRAINING -->
   <section id="v-train" hidden>
-    <div id="trainEmpty" class="panel"><p class="lead">Training aus deinen eigenen Fehlern</p><p class="mute" style="margin:0 0 14px">Hier landen alle Stellungen, in denen du einen groben Fehler gemacht oder ein Matt übersehen hast. Lass zuerst den Coach deine Partien analysieren.</p><button class="btn" id="goCoach">Zum Coach</button></div>
+    <div id="trainEmpty" class="panel"><p class="lead">Training aus deinen eigenen Fehlern</p><p class="mute" style="margin:0 0 14px">Hier landen alle Stellungen, in denen du einen Fehler, einen Patzer oder eine verpasste Chance hattest. Lass zuerst ein paar Partien analysieren.</p><button class="btn" id="goCoach">Zur Analyse</button></div>
     <div id="trainBox" class="train" hidden>
-      <div class="panel" style="padding:10px"><div class="board" id="board"></div></div>
+      <div class="panel" style="padding:10px"><div class="tb"><div class="bd"><div id="tBoard" style="width:100%;height:100%"></div></div></div></div>
       <div class="panel side">
         <div class="small mute" id="pzNo"></div>
         <h2 id="pzTitle"></h2>
@@ -315,10 +362,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 footer{padding:26px 0 30px;font-size:12px}
 @media(max-width:600px){.hide-sm{display:none}}
 </style>
-  <footer class="mute">Daten von der öffentlichen Schnittstelle von chess.com (Partien der letzten 3 Monate). Analyse mit Stockfish im Browser. Keine offizielle Seite von chess.com.</footer>
+  <footer class="mute">Daten von der öffentlichen Schnittstelle von chess.com (Partien der letzten 3 Monate). Analyse mit Stockfish im Browser. Figuren: cburnett (GPLv2+), Brett: chessground (GPL-3.0). Keine offizielle Seite von chess.com.</footer>
 </main>
 
 <script src="chess.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
