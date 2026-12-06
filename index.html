@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="cg/chessground.base.css">
 <link rel="stylesheet" href="cg/chessground.cburnett.css">
 <link rel="stylesheet" href="cg/board.css">
+<link rel="stylesheet" href="cg/figurines.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -221,8 +222,6 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .issue p{margin:0;font-size:14px}
 .tipbox{margin-top:10px;border:2px solid var(--win);border-radius:12px;padding:12px 14px;font-size:14px}
 .tipbox b{display:block;font:700 13px Montserrat,sans-serif;color:var(--win);margin-bottom:2px}
-.rv{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
-@media(max-width:900px){.rv{grid-template-columns:minmax(0,1fr)}}
 .bwrap{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
 .ebar{position:relative;border-radius:5px;overflow:hidden;background:#403d39}
 .ebar i{position:absolute;left:0;right:0;bottom:0;background:#f4f4f2;transition:height .35s cubic-bezier(.2,.8,.2,1)}
@@ -235,9 +234,6 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .badge.pop{animation:bpop .22s ease-out .17s both}
 @keyframes bpop{0%{opacity:0;transform:translate(-55%,-45%) scale(.3)}70%{opacity:1;transform:translate(-55%,-45%) scale(1.12)}100%{opacity:1;transform:translate(-55%,-45%) scale(1)}}
 @media(max-width:600px){.badge{width:10%;font-size:4.8cqw}}
-.navb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
-.navb .btn{padding:0;font-size:20px}
-.rp{display:grid;gap:10px}
 .players{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
 .players .pl b{display:block;overflow-wrap:anywhere;font-size:14px}
 .accb{display:inline-block;margin-top:4px;font:800 20px Montserrat,sans-serif;padding:4px 12px;border-radius:8px}
@@ -249,18 +245,17 @@ html{touch-action:manipulation}
 button,.mv,.navb{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .ic svg,.badge svg{width:62%;height:62%;display:block}
 .ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;font:900 11px/1 Montserrat,sans-serif;letter-spacing:-.5px;vertical-align:middle;flex:none}
-.fbx{border-radius:12px;padding:12px 14px;background:var(--panel2);display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-content:start;align-items:start;height:192px;overflow-y:auto}
-@media(max-width:600px){.fbx{height:204px}}
+.fbx{border-radius:12px;padding:12px 14px;background:var(--panel2);display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-content:start;align-items:start;height:150px;overflow-y:auto;flex:none}
+@media(max-width:900px){.fbx{height:170px}}
 .fbx .ic{width:36px;height:36px;font-size:15px;margin-top:2px}
 .fbx h3{margin:0;font-size:16px}
 .fbx p{margin:0;font-size:14px;color:#d8d6d1;grid-column:2}
 .fbx .ev{font:700 13px Montserrat,sans-serif;color:var(--mute);margin-left:6px}
 .fbx .acts{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .fbx .acts .btn{min-height:36px;font-size:13px;padding:0 12px}
-.egraph{position:relative;height:90px;border-radius:8px;overflow:hidden;background:#403d39;cursor:pointer}
+.egraph{position:relative;height:80px;flex:none;border-radius:8px;overflow:hidden;background:#403d39;cursor:pointer}
 .egraph svg{position:absolute;inset:0;width:100%;height:100%}
-.mlist{max-height:300px;overflow:auto;border-radius:10px;background:var(--panel2);padding:6px;display:grid;grid-template-columns:2.6em 1fr 1fr;gap:2px 4px;font-size:14px;align-content:start}
-@media(max-width:900px){.mlist{max-height:none}}
+.mlist{overflow:auto;border-radius:10px;background:var(--panel2);padding:6px;display:grid;grid-template-columns:2.6em 1fr 1fr;gap:2px 4px;font-size:14px;align-content:start}
 .mlist .no{color:var(--mute);text-align:right;padding:6px 4px 6px 0}
 .mv{display:flex;align-items:center;gap:6px;border:0;background:none;border-radius:6px;padding:5px 6px;text-align:left;font-weight:600;min-height:32px}
 .mv:hover{background:#45423e}
@@ -287,23 +282,38 @@ button,.mv,.navb{-webkit-user-select:none;user-select:none;-webkit-tap-highlight
       </div></details>
     </div>
     <div id="review" hidden>
-      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><button class="btn ghost" id="rvBack" style="white-space:nowrap;flex:none">‹ Partien</button><div class="small mute" id="rvTitle" style="overflow-wrap:anywhere"></div></div>
-      <div id="rvLoad" class="panel" hidden><p class="lead" style="font-size:18px">Stockfish analysiert die Partie …</p><div class="prog"><i id="rvBar"></i></div><div class="small mute" id="rvTxt"></div></div>
+      <div id="rvLoad" class="panel" hidden><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><button class="btn ghost" id="rvBack0" style="white-space:nowrap;flex:none">‹ Partien</button></div><p class="lead" style="font-size:18px">Stockfish analysiert die Partie …</p><div class="prog"><i id="rvBar"></i></div><div class="small mute" id="rvTxt"></div></div>
       <div class="rv" id="rvMain" hidden>
-        <div>
-          <div class="panel" style="padding:10px">
-            <div class="small" id="rvTop" style="display:flex;justify-content:space-between;margin:0 0 6px 30px;font-weight:600"></div>
-            <div class="bwrap"><div class="ebar" id="ebar"><span class="t" id="ebT"></span><i id="ebW"></i><span class="b" id="ebB"></span></div><div class="bd"><div id="rvBoard" style="width:100%;height:100%"></div><div id="rvBadge" class="badge" hidden></div></div></div>
-            <div class="small" id="rvBot" style="display:flex;justify-content:space-between;margin:6px 0 0 30px;font-weight:600"></div>
-            <div class="navb"><button class="btn ghost" id="nFirst" aria-label="Anfang">«</button><button class="btn ghost" id="nPrev" aria-label="Zurück">‹</button><button class="btn" id="nNext" aria-label="Weiter">›</button><button class="btn ghost" id="nLast" aria-label="Ende">»</button></div>
-          </div>
+        <div class="rvb">
+          <div class="pname" id="rvTop"></div>
+          <div class="bwrap"><div class="ebar" id="ebar"><span class="t" id="ebT"></span><i id="ebW"></i><span class="b" id="ebB"></span></div><div class="bd"><div id="rvBoard" style="width:100%;height:100%"></div><div id="rvBadge" class="badge" hidden></div></div></div>
+          <div class="pname" id="rvBot"></div>
+          <div id="navSlotM"></div>
         </div>
-        <div class="rp">
-          <div class="fbx" id="fbx"></div>
-          <div class="panel"><div class="players" id="rvPlayers"></div></div>
-          <div class="egraph" id="egraph"><svg id="egsvg"></svg></div>
-          <div class="mlist" id="mlist"></div>
-          <details class="box" style="margin:0"><summary>Übersicht der Züge</summary><div class="in"><table class="ctab" id="ctab"></table></div></details>
+        <div class="rvp">
+          <div class="rvh"><button class="ib" id="rvBack" aria-label="Zurück zu den Partien" title="Zurück zu den Partien"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Partieanalyse</b><span class="small mute" id="rvTitle"></span>
+            <button class="ib" id="sndBtn" aria-label="Ton an oder aus" title="Ton"><svg viewBox="0 0 24 24" id="sndIco"></svg></button></div>
+          <div class="rvs" id="rvSum">
+            <div class="egraph" id="egraph1"><svg id="egsvg1"></svg></div>
+            <div class="players" id="rvPlayers"></div>
+            <table class="ctab" id="ctab"></table>
+            <button class="btn big" id="rvStart">Partieanalyse starten</button>
+          </div>
+          <div class="rvs" id="rvRev" hidden>
+            <div class="fbx" id="fbx"></div>
+            <div class="bestl" id="bestRow" hidden></div>
+            <button class="btn nxt" id="rvNextBig"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Nächste</button>
+            <div class="mlist" id="mlist"></div>
+            <div class="egraph" id="egraph"><svg id="egsvg"></svg></div>
+          </div>
+          <div id="navSlotD"><div class="navb" id="navb">
+            <button class="btn ghost" id="nFirst" aria-label="Anfang" title="Anfang"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5l-7 7 7 7"/></svg></button>
+            <button class="btn ghost" id="nPrev" aria-label="Zurück" title="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="btn ghost" id="nPlay" aria-label="Abspielen" title="Automatisch abspielen"><svg viewBox="0 0 24 24" id="playIco"></svg></button>
+            <button class="btn ghost" id="nNext" aria-label="Weiter" title="Weiter"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+            <button class="btn ghost" id="nLast" aria-label="Ende" title="Ende"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="rvf"><button class="tb2" id="bestBtn"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Bester Zug</button><button class="tb2" id="sumBtn"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Übersicht</button></div></div>
         </div>
       </div>
     </div>
@@ -368,6 +378,52 @@ button,.mv,.navb{-webkit-user-select:none;user-select:none;-webkit-tap-highlight
 <style>
 footer{padding:26px 0 30px;font-size:12px}
 @media(max-width:600px){.hide-sm{display:none}}
+
+/* Analysebrett im chess.com-Stil */
+body:has(#v-coach:not([hidden]) #review:not([hidden])) .wrap{max-width:1640px}
+.rv{--bs:clamp(300px,min(100vh - 300px,100vw - 620px),980px);display:grid;grid-template-columns:auto minmax(380px,460px);gap:16px;justify-content:center;align-items:start}
+.rvb{width:calc(var(--bs) + 30px)}
+.pname{display:flex;align-items:center;gap:8px;height:30px;margin-left:30px;font-weight:700;font-size:15px}
+.pname .av{width:24px;height:24px;border-radius:4px;display:grid;place-items:center;font-size:17px;line-height:1}
+.pname .av.w{background:#f4f4f2;color:#22211e}.pname .av.k{background:#22211e;color:#f4f4f2;border:1px solid #555}
+.pname .r{color:var(--mute);font-weight:500}
+.rvp{height:max(calc(var(--bs) + 60px),620px);display:flex;flex-direction:column;background:var(--panel);border-radius:10px;overflow:hidden}
+.rvh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#1f1e1b;flex:none;min-width:0}
+.rvh b{font:800 16px Montserrat,sans-serif;white-space:nowrap}
+.rvh .small{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:34px;height:34px;border-radius:8px;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;flex:none;cursor:pointer}
+.ib:hover{background:#3a3835;color:#fff}
+.ib svg,.navb svg,.nxt svg,.tb2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rvs{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px;overflow:auto}
+.rvs .mlist{flex:1;min-height:120px}
+#rvSum .ctab{margin-top:4px}
+#rvSum .ctab td.ico{text-align:center;width:34px}
+.btn.big{min-height:54px;font-size:18px;margin-top:auto;flex:none}
+.nxt{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;flex:none}
+#navSlotD{flex:none;padding:0 12px 10px;background:var(--panel)}
+.navb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.navb .btn{padding:0;min-height:46px;display:grid;place-items:center}
+.navb #nPlay.on{background:var(--green,#81b64c);color:#fff}
+.rvf{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.tb2{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--mute);font:600 13px Inter,sans-serif;padding:6px 10px;border-radius:8px;cursor:pointer}
+.tb2 svg{width:18px;height:18px}
+.tb2:hover{color:#fff;background:#3a3835}
+.tb2.on{color:#fff;background:#3f6b2a}
+.mv .san{display:inline-flex;align-items:center}
+.mv .ic{width:20px;height:20px;font-size:9px}
+.mlist{grid-template-columns:2.6em 1fr 1fr}
+.bestl{flex:none;font-size:14px;color:#dbe9f7;background:#26344a;border:1px solid #3d5a85;border-radius:8px;padding:8px 12px}
+.bestl .mute{font-size:12px}
+.mv.cur .san{color:#fff!important}
+@media(max-width:900px){
+  .rv{--bs:calc(100vw - 2*max(4vw,14px) - 30px);grid-template-columns:minmax(0,1fr)}
+  .rvb{width:100%}
+  .rvp{height:auto}
+  .rvs{overflow:visible}
+  .rvs .mlist{max-height:280px;flex:none}
+  #navSlotM .navb{margin-top:8px}
+  #navSlotD{padding:0}
+}
 </style>
   <footer class="mute">Daten von der öffentlichen Schnittstelle von chess.com (Partien der letzten 3 Monate). Analyse mit Stockfish im Browser. Figuren: cburnett (GPLv2+), Brett: chessground (GPL-3.0). Keine offizielle Seite von chess.com.</footer>
 </main>
