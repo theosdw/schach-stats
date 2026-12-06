@@ -309,7 +309,7 @@ function coachOut(R){
   $('cTiles').innerHTML=tiles.map(([v,l])=>`<div class="kpi"><div class="num">${v}</div><div class="mute small">${l}</div></div>`).join('');
   const issues=[
     [qG,'Dame eingestellt','Bevor die Dame zieht: Greift eine gegnerische Figur dieses Feld an, vor allem ein Springer?',`in ${qG} von ${n} Partien`],
-    [pieceG-qG,'Figuren ungedeckt stehen lassen','Vor jedem Zug fragen: Was kann mein Gegner danach schlagen?',`in ${pieceG-qG} weiteren Partien`],
+    [pieceG-qG,'Figuren ungedeckt stehen lassen','Vor jedem Zug fragen: Was kann mein Gegner danach schlagen?',qG?`in ${pieceG-qG} weiteren Partien`:`in ${pieceG} von ${n} Partien`],
     [mmG,'Matt übersehen','Bevor du schlägst: Prüf zuerst alle deine Schachs. Vielleicht ist es Matt.',`${mmN}× in ${mmG} Partien`],
     [amG,'Matt zugelassen','Vor jedem Zug alle Schachs des Gegners durchgehen, besonders auf deiner Grundreihe und auf f7 oder f2.',`in ${amG} Partien`],
     [thrG,'Gewinnstellung verschenkt','Wenn du klar vorne liegst: Figuren tauschen, nichts riskieren und auf Patt achten.',`in ${thrG} Partien`],
