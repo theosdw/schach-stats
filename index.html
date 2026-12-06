@@ -249,7 +249,8 @@ html{touch-action:manipulation}
 button,.mv,.navb{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .ic svg,.badge svg{width:62%;height:62%;display:block}
 .ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;font:900 11px/1 Montserrat,sans-serif;letter-spacing:-.5px;vertical-align:middle;flex:none}
-.fbx{border-radius:12px;padding:12px 14px;background:var(--panel2);display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;min-height:84px}
+.fbx{border-radius:12px;padding:12px 14px;background:var(--panel2);display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-content:start;align-items:start;height:192px;overflow-y:auto}
+@media(max-width:600px){.fbx{height:204px}}
 .fbx .ic{width:36px;height:36px;font-size:15px;margin-top:2px}
 .fbx h3{margin:0;font-size:16px}
 .fbx p{margin:0;font-size:14px;color:#d8d6d1;grid-column:2}
