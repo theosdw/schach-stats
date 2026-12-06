@@ -236,7 +236,13 @@ const ART={q:'die Dame',r:'der Turm',b:'der Läufer',n:'der Springer',p:'ein Bau
 /* Steigung aus dem Abgleich mit chess.com-Analysen (Wertung um 450) */
 const kOf=r=>Math.max(.004,Math.min(.0075,.004+.000001*(r||800)));
 function EP(cp,rating){if(cp>=9000)return 1;if(cp<=-9000)return 0;const c=Math.max(-2000,Math.min(2000,cp));return 1/(1+Math.exp(-kOf(rating)*c))}
-const icoHtml=(c,extra='')=>`<span class="ic ${extra}" style="background:${CLS[c][2]}">${CLS[c][1]}</span>`;
+const SV=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const SYM={best:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 1.8l3.1 6.6 7.1.8-5.3 4.9 1.5 7.1L12 17.6l-6.4 3.6 1.5-7.1L1.8 9.2l7.1-.8z"/></svg>',
+  excellent:SV('<path d="M5 12.5l4.5 4.5L19 7"/>'),good:SV('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+  book:SV('<path stroke-width="2.6" d="M3 5.5c3-1.3 6-1.3 9 .8 3-2.1 6-2.1 9-.8V19c-3-1.3-6-1.3-9 .8-3-2.1-6-2.1-9-.8zM12 6.3v13.5"/>'),
+  forced:SV('<path d="M4 12h15M13 6l6 6-6 6"/>'),miss:SV('<path d="M6 6l12 12M18 6L6 18"/>')};
+const symOf=c=>SYM[c]||CLS[c][1];
+const icoHtml=(c,extra='')=>`<span class="ic ${extra}" style="background:${CLS[c][2]}">${symOf(c)}</span>`;
 const de=s=>String(s||'').replace(/[KQRBN]/g,c=>({K:'K',Q:'D',R:'T',B:'L',N:'S'}[c]));
 const evTxt=cp=>cp>=9000?'M'+(10000-cp):cp<=-9000?'-M'+(10000+cp):(cp>0?'+':'')+(cp/100).toFixed(1);
 function sanOf(fen,uci){try{const c=new Chess(fen);const m=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'});return m?m.san:uci}catch(e){return uci}}
@@ -390,7 +396,7 @@ function goPly(i){
   rv.cg.set({fen,turnColor:turn,lastMove:p?[p.m.from,p.m.to]:undefined,check:ch.in_check(),drawable:{autoShapes:shapes}});
   /* Abzeichen */
   const bd=$('rvBadge');if(p){const f='abcdefgh'.indexOf(p.m.to[0]),r=+p.m.to[1]-1,w=rv.g.col==='w';
-    const x=(w?f:7-f)+1,y=w?7-r:r;bd.hidden=false;bd.style.left=(x*12.5)+'%';bd.style.top=(y*12.5)+'%';bd.style.background=CLS[p.cls][2];bd.textContent=CLS[p.cls][1]}else bd.hidden=true;
+    const x=(w?f:7-f)+1,y=w?7-r:r;bd.hidden=false;bd.style.left=(x*12.5)+'%';bd.style.top=(y*12.5)+'%';bd.style.background=CLS[p.cls][2];bd.innerHTML=symOf(p.cls)}else bd.hidden=true;
   /* Balken */
   const cpW=p?p.evW:A.startW;const e=EP(cpW,1500);$('ebW').style.height=(e*100)+'%';
   const t=evTxt(Math.abs(cpW)>=9000?cpW:cpW);$('ebT').textContent=cpW<0?t.replace('-',''):'';$('ebB').textContent=cpW>=0?t.replace('+',''):'';
