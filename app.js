@@ -396,7 +396,7 @@ function goPly(i){
   rv.cg.set({fen,turnColor:turn,lastMove:p?[p.m.from,p.m.to]:undefined,check:ch.in_check(),drawable:{autoShapes:shapes}});
   /* Abzeichen */
   const bd=$('rvBadge');if(p){const f='abcdefgh'.indexOf(p.m.to[0]),r=+p.m.to[1]-1,w=rv.g.col==='w';
-    const x=(w?f:7-f)+1,y=w?7-r:r;bd.hidden=false;bd.style.left=Math.min(x*12.5,94)+'%';bd.style.top=Math.max(y*12.5,5)+'%';bd.style.background=CLS[p.cls][2];bd.innerHTML=symOf(p.cls)}else bd.hidden=true;
+    const x=(w?f:7-f)+1,y=w?7-r:r;bd.hidden=false;bd.style.left=Math.min(x*12.5,94)+'%';bd.style.top=Math.max(y*12.5,5)+'%';bd.style.background=CLS[p.cls][2];bd.innerHTML=symOf(p.cls);bd.classList.remove('pop');void bd.offsetWidth;bd.classList.add('pop')}else bd.hidden=true;
   /* Balken */
   const cpW=p?p.evW:A.startW;const e=EP(cpW,1500);$('ebW').style.height=(e*100)+'%';
   const t=evTxt(Math.abs(cpW)>=9000?cpW:cpW);$('ebT').textContent=cpW<0?t.replace('-',''):'';$('ebB').textContent=cpW>=0?t.replace('+',''):'';
