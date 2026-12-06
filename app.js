@@ -72,7 +72,7 @@ async function load(user){
     msg(e.message==='404'?`Spieler "${user}" wurde auf chess.com nicht gefunden.`:'Daten konnten nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal.',true);
     $('v-home').hidden=true}
 }
-function updateUrl(){try{const url=new URL(location.href);url.searchParams.set('u',S.user);if(S.view!=='home')url.searchParams.set('v',S.view);else url.searchParams.delete('v');
+function updateUrl(){try{const url=new URL(location.href);if(S.user)url.searchParams.set('u',S.user);else url.searchParams.delete('u');if(S.view!=='home')url.searchParams.set('v',S.view);else url.searchParams.delete('v');
   if(S.view==='group'&&grp.names.length)url.searchParams.set('g',grp.names.join(','));else url.searchParams.delete('g');history.replaceState(null,'',url)}catch(e){}}
 
 /* ---------- Navigation ---------- */
@@ -432,7 +432,7 @@ const gq=qs.get('g');if(gq){grp.names=gq.split(',').map(s=>s.trim()).filter(Bool
 S.view=['home','coach','train','group'].includes(qs.get('v'))?qs.get('v'):'home';
 document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
 drawNav();
-const start=qs.get('u')||(location.hash.length>1?decodeURIComponent(location.hash.slice(1)):'')||ls.get('user','')||'theosdw';
+const start=qs.get('u')||(location.hash.length>1?decodeURIComponent(location.hash.slice(1)):'')||ls.get('user','');
 if(S.view==='group')setView('group');
-load(start).then(()=>setView(S.view));
+if(start)load(start).then(()=>setView(S.view));else{msg('Gib oben deinen chess.com Namen ein, dann siehst du deine Statistiken.');setView(S.view)}
 }
