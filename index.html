@@ -24,8 +24,8 @@
 <meta name="twitter:image" content="https://theosdw.github.io/schach-stats/og.png">
 <link rel="stylesheet" href="cg/chessground.base.css">
 <link rel="stylesheet" href="cg/chessground.cburnett.css">
-<link rel="stylesheet" href="cg/board.css?v=20261213b">
-<link rel="stylesheet" href="cg/figurines.css?v=20261213b">
+<link rel="stylesheet" href="cg/board.css?v=20261213c">
+<link rel="stylesheet" href="cg/figurines.css?v=20261213c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -286,7 +286,7 @@ button,.mv,.navb{-webkit-user-select:none;user-select:none;-webkit-tap-highlight
       <div class="rv" id="rvMain" hidden>
         <div class="rvb">
           <div class="pname" id="rvTop"></div>
-          <div class="bwrap"><div class="ebar" id="ebar"><span class="t" id="ebT"></span><i id="ebW"></i><span class="b" id="ebB"></span></div><div class="bd"><div id="rvBoard" style="width:100%;height:100%"></div><div id="rvBadge" class="badge" hidden></div></div></div>
+          <div class="bwrap"><div class="ebar" id="ebar"><span class="t" id="ebT"></span><i id="ebW"></i><span class="b" id="ebB"></span></div><div class="bd"><div id="rvBoard" style="width:100%;height:100%"></div><div id="rvFx" class="fx" hidden><div class="fxsp"></div><div class="fxbig"></div><div class="fxpill"></div></div><div id="rvBadge" class="badge" hidden></div></div></div>
           <div class="pname" id="rvBot"></div>
           <div id="navSlotM"></div>
         </div>
@@ -424,11 +424,34 @@ body:has(#v-coach:not([hidden]) #review:not([hidden])) .wrap{max-width:1640px}
   #navSlotM .navb{margin-top:8px}
   #navSlotD{padding:0}
 }
+
+/* Hervorhebung brillant / großartig */
+.cg-wrap cg-board square.mk-brilliant{background:rgba(31,181,160,.72)}
+.cg-wrap cg-board square.mk-great{background:rgba(91,139,208,.72)}
+.cg-wrap cg-board square.mk-from{opacity:.55}
+.fx{position:absolute;width:12.5%;height:12.5%;z-index:30;pointer-events:none}
+.fxbig{position:absolute;inset:0;display:grid;place-items:center}
+.fxbig span{width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.95),0 6px 18px rgba(0,0,0,.45);opacity:0}
+.fxbig svg{width:60%;height:60%}
+.fxbig span{font:900 6cqw/1 Montserrat,sans-serif}
+.fx.run .fxbig span{animation:fxBig 1.05s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes fxBig{0%{opacity:0;transform:scale(.2) rotate(-12deg)}25%{opacity:1;transform:scale(1.25) rotate(0)}45%{transform:scale(1)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translate(38%,-38%) scale(.45)}}
+.fxpill{position:absolute;left:50%;bottom:100%;margin-bottom:2px;transform:translateX(-50%);background:#fff;color:var(--c);font:800 3.3cqw/1 Montserrat,sans-serif;padding:.9cqw 2cqw;border-radius:99px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0}
+.fxpill.below{bottom:auto;top:100%;margin:2px 0 0}
+.fxpill.left{left:auto;right:0;transform:none}.fxpill.right{left:0;transform:none}
+.fx.run .fxpill{animation:fxPill 2.3s ease-out .18s forwards}
+@keyframes fxPill{0%{opacity:0;translate:0 8px;scale:.7}12%{opacity:1;translate:0 0;scale:1.06}20%{scale:1}80%{opacity:1}100%{opacity:0;translate:0 -4px}}
+.fxsp{position:absolute;inset:0}
+.fxsp i{position:absolute;left:50%;top:50%;width:1.3cqw;height:1.3cqw;margin:-.65cqw;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c),0 0 2px #fff;opacity:0}
+.fx.run .fxsp i{animation:fxSp .8s ease-out calc(.12s + var(--d)) forwards}
+@keyframes fxSp{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-9cqw) scale(.3)}}
+.badge.pop.late{animation:bpop .25s ease-out .95s both}
+@media (prefers-reduced-motion:reduce){.fx.run .fxbig span,.fx.run .fxsp i{animation:none}.fx.run .fxpill{animation:fxPill 1.6s linear forwards}}
 </style>
   <footer class="mute">Daten von der öffentlichen Schnittstelle von chess.com (Partien der letzten 3 Monate). Analyse mit Stockfish im Browser. Figuren: cburnett (GPLv2+), Brett: chessground (GPL-3.0). Keine offizielle Seite von chess.com.</footer>
 </main>
 
 <script src="chess.js"></script>
-<script type="module" src="app.js?v=20261213b"></script>
+<script type="module" src="app.js?v=20261213c"></script>
 </body>
 </html>
