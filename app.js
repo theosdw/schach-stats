@@ -246,13 +246,19 @@ const icoHtml=(c,extra='')=>`<span class="ic ${extra}" style="background:${CLS[c
 const de=s=>String(s||'').replace(/[KQRBN]/g,c=>({K:'K',Q:'D',R:'T',B:'L',N:'S'}[c]));
 const evTxt=cp=>cp>=9000?'M'+(10000-cp):cp<=-9000?'-M'+(10000+cp):(cp>0?'+':'')+(cp/100).toFixed(1);
 function sanOf(fen,uci){try{const c=new Chess(fen);const m=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'});return m?m.san:uci}catch(e){return uci}}
-function sacrifice(fenAfter,m){
-  if(m.piece==='p'||m.piece==='k'||m.promotion)return false;
-  const c=new Chess(fenAfter);const caps=c.moves({verbose:true}).filter(x=>x.to===m.to&&x.captured);if(!caps.length)return false;
-  const cheap=caps.sort((a,b)=>VAL[a.piece]-VAL[b.piece])[0];c.move(cheap);
-  const defended=c.moves({verbose:true}).some(x=>x.to===m.to&&x.captured);
-  const net=(defended?VAL[m.piece]-VAL[cheap.piece]:VAL[m.piece])-(m.captured?VAL[m.captured]:0);
-  return net>=2;
+/* Opfer: Nach dem Zug kann der Gegner eine eigene Figur (kein Bauer) mit Gewinn schlagen, egal ob die gezogene
+   Figur oder eine, die durch den Zug ungeschützt wurde. Was vorher schon hing und was der Zug selbst geschlagen hat,
+   zählt nicht mit. Königszüge sind nie Opfer. */
+function hangGain(fen){let c;try{c=new Chess(fen)}catch(e){return 0}let most=0;
+  for(const x of c.moves({verbose:true})){if(!x.captured||x.captured==='p'||x.captured==='k')continue;
+    c.move(x);const back=c.moves({verbose:true}).some(y=>y.to===x.to&&y.captured);c.undo();
+    most=Math.max(most,back?VAL[x.captured]-VAL[x.piece]:VAL[x.captured])}
+  return most}
+const flipTurn=fen=>{const p=fen.split(' ');p[1]=p[1]==='w'?'b':'w';p[3]='-';return p.join(' ')};
+function sacrifice(fenBefore,fenAfter,m){
+  if(m.promotion||m.piece==='k')return false;
+  const after=hangGain(fenAfter)-(m.captured?VAL[m.captured]:0);if(after<2)return false;
+  return after-hangGain(flipTurn(fenBefore))>=2;
 }
 async function evalGame(g,onStep){
   const key='sfa3:'+g.id;const cached=ls.get(key,null);
@@ -282,7 +288,11 @@ function classify(g,fens,moves,legal,ev){
     const recap=prev&&prev.m.captured&&prev.m.to===m.to;
     if(cls==='best'||cls==='excellent'){
       const gap=eB.cp2==null?0:epB-EP(eB.cp2,r);
-      if(sacrifice(fens[i+1],m)&&epA>=.5&&epB<.95)cls='brilliant';
+      /* Brillant: ein Figurenopfer, das als einziger Zug ein erzwungenes Matt bringt, oder ein Opfer,
+         nach dem man gut steht, das nicht schon in klarer Gewinnstellung kommt und besser ist als der zweitbeste Zug */
+      const sac=sacrifice(fens[i],fens[i+1],m);
+      const mateSac=sac&&isBest&&eA.mate!=null&&eA.mate<0&&!(eB.cp2!=null&&eB.cp2>=9000);
+      if(sac&&(mateSac||(epA>=.5&&epB<.90&&(eB.cp2==null||gap>=.03))))cls='brilliant';
       else if(isBest&&!recap&&epB<.97&&(gap>=.30||(gap>=.15&&prev&&prev.loss>=.08)))cls='great';
     }
     /* Begruendung */
@@ -296,7 +306,7 @@ function classify(g,fens,moves,legal,ev){
         if(!why&&best){const t=new Chess(fens[i]);const p=t.get(best.slice(2,4));if(p&&p.color!==col&&VAL[p.type]>=3)why=`Mit ${de(bestSan)} hättest du ${ART[p.type].replace('der ','den ')} geschlagen.`}}
       if(cls==='miss'&&!why)why='Der Gegner hatte gerade einen Fehler gemacht, das wurde nicht ausgenutzt.';
       if(!why&&(cls==='mistake'||cls==='blunder')){const w0=(fens[i].split(' ')[1]==='w'?1:-1)*eB.cp,w1=(fens[i+1].split(' ')[1]==='w'?1:-1)*eA.cp;why=`Die Bewertung kippt von ${evTxt(w0)} auf ${evTxt(w1)}.`}
-    }else if(cls==='brilliant')why='Ein starkes Figurenopfer!';
+    }else if(cls==='brilliant')why=eA.mate!=null&&eA.mate<0?`Ein Figurenopfer, das Matt erzwingt!`:'Ein starkes Figurenopfer!';
     else if(cls==='great')why=prev&&prev.loss>=.08?'Der einzige Zug, der den Fehler des Gegners bestraft.':'Der einzige gute Zug in dieser Stellung.';
     else if(cls==='forced')why='Es gab nur diesen einen Zug.';
     else if(cls==='book')why='Ein bekannter Eröffnungszug.';
